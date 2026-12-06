@@ -6,7 +6,7 @@
 namespace NMib
 {
 	template <umint tf_Index, typename tf_CType>
-	mark_artificial mark_nodebug inline_always auto fg_Get(tf_CType &&_Tuple) noexcept
+	mark_artificial mark_nodebug constexpr inline_always auto fg_Get(tf_CType &&_Tuple) noexcept
 		-> NTraits::TCPromoteQualifiers<tf_CType, decltype(std::get<tf_Index>(fg_RemoveQualifiers(fg_Forward<tf_CType>(_Tuple))))>
 	{
 		return fg_Forward<NTraits::TCPromoteQualifiers<tf_CType, decltype(std::get<tf_Index>(fg_RemoveQualifiers(fg_Forward<tf_CType>(_Tuple))))>>
@@ -17,7 +17,7 @@ namespace NMib
 	}
 
 	template <umint tf_Index, typename tf_CType>
-	mark_artificial mark_nodebug inline_always auto fg_GetForward(tf_CType &&_Tuple) noexcept
+	mark_artificial mark_nodebug constexpr inline_always auto fg_GetForward(tf_CType &&_Tuple) noexcept
 		-> NTraits::TCPromoteQualifiersAndReference<tf_CType, decltype(std::get<tf_Index>(fg_Forward<tf_CType>(_Tuple)))>
 	{
 		return fg_Forward<NTraits::TCPromoteQualifiersAndReference<tf_CType, decltype(std::get<tf_Index>(fg_Forward<tf_CType>(_Tuple)))>>(std::get<tf_Index>(fg_Forward<tf_CType>(_Tuple)));
