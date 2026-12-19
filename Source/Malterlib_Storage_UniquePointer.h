@@ -101,8 +101,8 @@ namespace NMib::NStorage
 
 		t_CType *f_Detach();
 
-		t_CType *f_Get() const;
-		t_CType *operator -> () const;
+		DMibReturnsPart() t_CType *f_Get() const;
+		DMibReturnsPart() t_CType *operator -> () const;
 
 		template <typename tf_CMemberPtr>
 		mark_artificial mark_nodebug inline_always auto operator ->* (tf_CMemberPtr const &_MemberPtr) const
@@ -114,7 +114,7 @@ namespace NMib::NStorage
 			-> TCEnableIf<NTraits::cIsMemberObjectPointer<tf_CMemberPtr>, NTraits::TCAddLValueReference<NTraits::TCRemoveMemberObjectPointer<tf_CMemberPtr>>>
 		;
 
-		mark_nodebug NTraits::TCAddLValueReference<t_CType> operator * () const
+		DMibReturnsPart() mark_nodebug NTraits::TCAddLValueReference<t_CType> operator * () const
 			requires (!NTraits::cIsVoid<t_CType>)
 		;
 
@@ -158,7 +158,7 @@ namespace NMib::NStorage
 			template <typename tf_CParam0>
 			CData(tf_CParam0 &&_Other);
 
-			t_CType *m_pPointTo;
+			DMibOwnedPart t_CType *m_pPointTo;
 
 		private:
 			CData(CData const &_Other);

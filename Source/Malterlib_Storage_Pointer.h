@@ -362,7 +362,7 @@ namespace NMib::NStorage
 		};
 
 		template <typename tf_CType>
-		tf_CType *fg_GetSharedPointerPointer(tf_CType *_pIn);
+		tf_CType *fg_GetSharedPointerPointer(DMibReturnsPart() tf_CType *_pIn);
 
 		template <typename tf_CToType, typename tf_CType>
 		tf_CType *fg_ConvertSharedPointer(tf_CType *_pIn, tf_CToType *_pDummy);
@@ -374,7 +374,7 @@ namespace NMib::NStorage
 		struct TCSharedPointerCounter<t_CType, true, t_Options>;
 
 		template <typename tf_CType, bool tf_bVirtualDestructor, CSharedPointerOptionUnderlying tf_Options>
-		tf_CType *fg_GetSharedPointerPointer(TCSharedPointerCounter<tf_CType, tf_bVirtualDestructor, tf_Options> *_pIn);
+		tf_CType *fg_GetSharedPointerPointer(DMibReturnsPart() TCSharedPointerCounter<tf_CType, tf_bVirtualDestructor, tf_Options> *_pIn);
 
 		template
 		<
@@ -439,7 +439,7 @@ namespace NMib::NStorage
 			template <typename tf_CParam0>
 			TCSharedPointerData(tf_CParam0 &&_Other);
 
-			CInternalData *m_pPointTo;
+			DMibOwnedPart CInternalData *m_pPointTo;
 			DIfRefCountDebugging(mutable NStorage::CRefCountDebugReference m_DebugRef);
 
 		private:
@@ -539,8 +539,8 @@ namespace NMib::NStorage
 
 		CWeakPointer f_Weak() const;
 
-		t_CType *f_Get() const;
-		t_CType *operator -> () const;
+		DMibReturnsPart() t_CType *f_Get() const;
+		DMibReturnsPart() t_CType *operator -> () const;
 
 		template <typename tf_CMemberPtr>
 		mark_artificial mark_nodebug inline_always auto operator ->* (tf_CMemberPtr const &_MemberPtr) const
@@ -552,7 +552,7 @@ namespace NMib::NStorage
 			-> TCEnableIf<NTraits::cIsMemberObjectPointer<tf_CMemberPtr>, NTraits::TCAddLValueReference<NTraits::TCRemoveMemberObjectPointer<tf_CMemberPtr>>>
 		;
 
-		mark_nodebug t_CType &operator * () const;
+		DMibReturnsPart() mark_nodebug t_CType &operator * () const;
 
 		TCSharedPointer &operator = (CNullPtr _pNull);
 		template <typename tf_CType>
