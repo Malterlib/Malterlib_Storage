@@ -534,7 +534,7 @@ namespace NMib::NStorage
 
 		void f_ForceDelete();
 
-		t_CType *f_Detach();
+		DMibReleasesOwned t_CType *f_Detach();
 		bool f_Clear();
 
 		CWeakPointer f_Weak() const;

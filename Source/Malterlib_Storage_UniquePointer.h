@@ -99,7 +99,7 @@ namespace NMib::NStorage
 		explicit TCUniquePointer(t_CType *_pPtr, tf_CParam0 &&_Param0);
 		TCUniquePointer(CNullPtr _pNull);
 
-		t_CType *f_Detach();
+		DMibReleasesOwned t_CType *f_Detach();
 
 		DMibReturnsPart() t_CType *f_Get() const;
 		DMibReturnsPart() t_CType *operator -> () const;
