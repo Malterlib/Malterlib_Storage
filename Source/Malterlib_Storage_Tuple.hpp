@@ -62,7 +62,7 @@ namespace NMib::NStorage
 	}
 
 	template <typename tf_FFunctor, typename tf_CTuple>
-	constexpr auto fg_TupleApply(tf_FFunctor &&_fFunctor, tf_CTuple &&_Tuple)
+	constexpr auto fg_TupleApply(DMibRunsGivenFunctionInPlace tf_FFunctor &&_fFunctor, tf_CTuple &&_Tuple)
 	{
 		return std::apply(fg_Forward<tf_FFunctor>(_fFunctor), fg_Forward<tf_CTuple>(_Tuple));
 	}
@@ -72,7 +72,7 @@ namespace NMib::NStorage
 		template <typename tf_FFunctor, typename tf_CTuple, typename ...tfp_CTypes, umint ...tfp_Indices>
 		mark_artificial constexpr inline_always auto fg_TupleApplyAs
 			(
-				tf_FFunctor &&_fFunctor
+				DMibRunsGivenFunctionInPlace tf_FFunctor &&_fFunctor
 				, tf_CTuple &&_Tuple
 				, NMeta::TCTypeList<tfp_CTypes...> const &_TypeList
 				, NMeta::TCIndices<tfp_Indices...> const &_Indices
@@ -83,7 +83,7 @@ namespace NMib::NStorage
 	}
 
 	template <typename tf_CTypeList, typename tf_FFunctor, typename tf_CTuple>
-	mark_artificial constexpr inline_always auto fg_TupleApplyAs(tf_FFunctor &&_fFunctor, tf_CTuple &&_Tuple)
+	mark_artificial constexpr inline_always auto fg_TupleApplyAs(DMibRunsGivenFunctionInPlace tf_FFunctor &&_fFunctor, tf_CTuple &&_Tuple)
 	{
 		return NPrivate::fg_TupleApplyAs
 			(

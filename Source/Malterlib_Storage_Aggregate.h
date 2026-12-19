@@ -29,10 +29,10 @@ namespace NMib::NStorage
 		inline_always TCAggregateSimple() = default;
 		constexpr TCAggregateSimple(EAggregateInitialization _Init);
 
-		inline_always void f_Destruct();
+		DMibReplacesHeldValue inline_always void f_Destruct();
 
 		template <typename ...tfp_CParam>
-		inline_always void f_Construct(tfp_CParam && ...p_Params);
+		DMibReplacesHeldValue inline_always void f_Construct(tfp_CParam && ...p_Params);
 
 		inline_small operator t_CData * ();
 		inline_small operator t_CData const * () const;
@@ -76,8 +76,8 @@ namespace NMib::NStorage
 
 		static void fs_Destruct(CAggregate *_pThis);
 
-		void f_Destruct();
-		void f_Clear();
+		DMibReplacesHeldValue void f_Destruct();
+		DMibReplacesHeldValue void f_Clear();
 
 		void f_Lock();
 		void f_Unlock();

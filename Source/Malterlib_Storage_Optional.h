@@ -104,15 +104,15 @@ namespace NMib::NStorage
 
 		explicit operator bool () const;
 
-		void f_Clear();
-		t_CType const &f_Get() const;
-		t_CType const &f_Get(t_CType const &_Default) const;
-		t_CType const *operator -> () const;
-		t_CType const &operator * () const;
-		t_CType *operator -> ();
-		t_CType &operator * ();
+		DMibReplacesHeldValue void f_Clear();
+		DMibReturnsPart() t_CType const &f_Get() const;
+		DMibReturnsPart() t_CType const &f_Get(DMibReturnsPart() t_CType const &_Default) const;
+		DMibReturnsPart() t_CType const *operator -> () const;
+		DMibReturnsPart() t_CType const &operator * () const;
+		DMibReturnsPart() t_CType *operator -> ();
+		DMibReturnsPart() t_CType &operator * ();
 
-		t_CType &f_GetOrCreate();
+		DMibReturnsPart() t_CType &f_GetOrCreate();
 		t_CType &f_CreateNew();
 
 		template <typename tf_CStream>

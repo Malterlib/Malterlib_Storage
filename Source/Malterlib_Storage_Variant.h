@@ -781,27 +781,53 @@ namespace NMib::NStorage
 		inline_small void fp_SetTypeID(CIndexInteger const &_TypeID);
 
 		template <CIndexInteger tf_iMember>
-		mark_nodebug inline_small auto fp_GetAs() -> TCEnableIf<!NTraits::cIsVoid<typename TCEvalReturnType<tf_iMember>::CType>, typename TCEvalReturnType<tf_iMember>::CType>;
+		DMibUnverified DMibReturnsPart() mark_nodebug inline_small auto fp_GetAs()->TCEnableIf
+			<
+				!NTraits::cIsVoid<typename TCEvalReturnType<tf_iMember>::CType> && !NTraits::cIsReference<typename TCEvalReturnType<tf_iMember>::CMemberType>
+				, typename TCEvalReturnType<tf_iMember>::CType
+			>
+		;
+
+		template <CIndexInteger tf_iMember>
+		DMibReturnsReachable() mark_nodebug inline_small auto fp_GetAs()->TCEnableIf
+			<
+				!NTraits::cIsVoid<typename TCEvalReturnType<tf_iMember>::CType> && NTraits::cIsReference<typename TCEvalReturnType<tf_iMember>::CMemberType>
+				, typename TCEvalReturnType<tf_iMember>::CType
+			>
+		;
 
 		template <CIndexInteger tf_iMember>
 		mark_nodebug inline_small auto fp_GetAs() const -> TCEnableIf<NTraits::cIsVoid<typename TCEvalReturnType<tf_iMember>::CType>, typename TCEvalReturnType<tf_iMember>::CType>;
 
 		template <CIndexInteger tf_iMember>
-		mark_nodebug inline_small auto fp_GetAs() const
-			-> TCEnableIf<!NTraits::cIsVoid<typename TCEvalReturnTypeConst<tf_iMember>::CType>, typename TCEvalReturnTypeConst<tf_iMember>::CType>
+		DMibUnverified DMibReturnsPart() mark_nodebug inline_small auto fp_GetAs() const->TCEnableIf
+			<
+				!NTraits::cIsVoid<typename TCEvalReturnTypeConst<tf_iMember>::CType> && !NTraits::cIsReference<typename TCEvalReturnTypeConst<tf_iMember>::CMemberType>
+				, typename TCEvalReturnTypeConst<tf_iMember>::CType
+			>
 		;
 
 		template <CIndexInteger tf_iMember>
-		mark_nodebug inline_small auto fp_GetAsStorage()
-			-> TCEnableIf<!NTraits::cIsVoid<typename TCEvalReturnType<tf_iMember>::CType>, NTraits::TCAddLValueReference<typename TCEvalConstructType<tf_iMember>::CType>>
+		DMibReturnsReachable() mark_nodebug inline_small auto fp_GetAs() const->TCEnableIf
+			<
+				!NTraits::cIsVoid<typename TCEvalReturnTypeConst<tf_iMember>::CType> && NTraits::cIsReference<typename TCEvalReturnTypeConst<tf_iMember>::CMemberType>
+				, typename TCEvalReturnTypeConst<tf_iMember>::CType
+			>
+		;
+
+		template <CIndexInteger tf_iMember>
+		DMibUnverified DMibReturnsPart() mark_nodebug inline_small auto fp_GetAsStorage()->TCEnableIf
+			<
+				!NTraits::cIsVoid<typename TCEvalReturnType<tf_iMember>::CType>
+				, NTraits::TCAddLValueReference<typename TCEvalConstructType<tf_iMember>::CType>
+			>
 		;
 
 		template <CIndexInteger tf_iMember>
 		mark_nodebug inline_small auto fp_GetAsStorage() const -> TCEnableIf<NTraits::cIsVoid<typename TCEvalReturnType<tf_iMember>::CType>, typename TCEvalReturnType<tf_iMember>::CType>;
 
 		template <CIndexInteger tf_iMember>
-		mark_nodebug inline_small auto fp_GetAsStorage() const
-			-> TCEnableIf
+		DMibUnverified DMibReturnsPart() mark_nodebug inline_small auto fp_GetAsStorage() const->TCEnableIf
 			<
 				!NTraits::cIsVoid<typename TCEvalReturnTypeConst<tf_iMember>::CType>
 				, NTraits::TCAddLValueReference<NTraits::TCAddConst<typename TCEvalConstructType<tf_iMember>::CType>>
@@ -1028,18 +1054,18 @@ namespace NMib::NStorage
 		\***************************************************************************************************/
 
 		template <t_CIndex tf_iMember>
-		typename TCEvalReturnType<CIndexInteger(tf_iMember)>::CType f_Get();
+		DMibReturnsPart() typename TCEvalReturnType<CIndexInteger(tf_iMember)>::CType f_Get();
 
 		template <t_CIndex tf_iMember>
-		typename TCEvalReturnTypeConst<CIndexInteger(tf_iMember)>::CType f_Get() const;
+		DMibReturnsPart() typename TCEvalReturnTypeConst<CIndexInteger(tf_iMember)>::CType f_Get() const;
 
 		template <typename tf_CType>
-		typename TCEvalReturnType<TCMemberFromTypeInt<tf_CType>::mc_Value>::CType f_GetAsType()
+		DMibReturnsPart() typename TCEvalReturnType<TCMemberFromTypeInt<tf_CType>::mc_Value>::CType f_GetAsType()
 			requires (TCMemberFromTypeInt<tf_CType>::mc_Value >= 0)
 		;
 
 		template <typename tf_CType>
-		typename TCEvalReturnTypeConst<TCMemberFromTypeInt<tf_CType>::mc_Value>::CType f_GetAsType() const
+		DMibReturnsPart() typename TCEvalReturnTypeConst<TCMemberFromTypeInt<tf_CType>::mc_Value>::CType f_GetAsType() const
 			requires (TCMemberFromTypeInt<tf_CType>::mc_Value >= 0)
 		;
 
@@ -1072,7 +1098,7 @@ namespace NMib::NStorage
 		\***************************************************************************************************/
 
 		template <t_CIndex tf_iMember>
-		typename TCEvalReturnType<CIndexInteger(tf_iMember)>::CType f_Set()
+		DMibReplacesHeldValue typename TCEvalReturnType<CIndexInteger(tf_iMember)>::CType f_Set()
 			requires
 			(
 				(
@@ -1088,7 +1114,7 @@ namespace NMib::NStorage
 		;
 
 		template <t_CIndex tf_iMember, typename ...tfp_CParams>
-		typename TCEvalReturnType<CIndexInteger(tf_iMember)>::CType f_Set(tfp_CParams && ...p_Params)
+		DMibReplacesHeldValue typename TCEvalReturnType<CIndexInteger(tf_iMember)>::CType f_Set(tfp_CParams && ...p_Params)
 			requires
 			(
 				mcp_FirstNothrowDefaultConstructible != -1 && requires ()
@@ -1099,7 +1125,7 @@ namespace NMib::NStorage
 		;
 
 		template <typename tf_CType, typename ...tfp_CParams>
-		auto f_SetAsType(tfp_CParams && ...p_Params) -> decltype(f_Set<t_CIndex(TCMemberFromTypeInt<tf_CType>::mc_Value)>(fg_Forward<tfp_CParams>(p_Params)...))
+		DMibReplacesHeldValue auto f_SetAsType(tfp_CParams && ...p_Params) -> decltype(f_Set<t_CIndex(TCMemberFromTypeInt<tf_CType>::mc_Value)>(fg_Forward<tfp_CParams>(p_Params)...))
 			requires (TCMemberFromTypeInt<tf_CType>::mc_Value >= 0)
 		;
 

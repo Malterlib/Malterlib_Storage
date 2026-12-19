@@ -523,7 +523,27 @@ namespace NMib::NStorage
 	template <typename t_CIndex, typename ...tp_CTypes, t_CIndex ...tp_Member>
 	template <NTraits::TCIntFromSizeLarger<sizeof(t_CIndex)> tf_iMember>
 	mark_nodebug inline_small auto TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::fp_GetAs()
-		-> TCEnableIf<!NTraits::cIsVoid<typename TCEvalReturnType<tf_iMember>::CType>, typename TCEvalReturnType<tf_iMember>::CType>
+		-> TCEnableIf
+		<
+			!NTraits::cIsVoid<typename TCEvalReturnType<tf_iMember>::CType> && !NTraits::cIsReference<typename TCEvalReturnType<tf_iMember>::CMemberType>
+			, typename TCEvalReturnType<tf_iMember>::CType
+		>
+	{
+		using CType = TCTypeFromMemberInt<tf_iMember>; // NOLINT(malterlib-type-naming): the type of a member, which can be an enum
+		using CConstructType = typename TCEvalConstructType<tf_iMember>::CType; // NOLINT(malterlib-type-naming): the type of a member, which can be an enum
+		CConstructType *pRet = (CConstructType *)mp_Storage.m_Storage;
+		using CReturnType = typename TCEvalReturnType<tf_iMember>::CType;
+		return TCEvalReturn<CType>::template fs_Value<CReturnType>(pRet);
+	}
+
+	template <typename t_CIndex, typename ...tp_CTypes, t_CIndex ...tp_Member>
+	template <NTraits::TCIntFromSizeLarger<sizeof(t_CIndex)> tf_iMember>
+	mark_nodebug inline_small auto TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::fp_GetAs()
+		-> TCEnableIf
+		<
+			!NTraits::cIsVoid<typename TCEvalReturnType<tf_iMember>::CType> && NTraits::cIsReference<typename TCEvalReturnType<tf_iMember>::CMemberType>
+			, typename TCEvalReturnType<tf_iMember>::CType
+		>
 	{
 		using CType = TCTypeFromMemberInt<tf_iMember>; // NOLINT(malterlib-type-naming): the type of a member, which can be an enum
 		using CConstructType = typename TCEvalConstructType<tf_iMember>::CType; // NOLINT(malterlib-type-naming): the type of a member, which can be an enum
@@ -542,7 +562,29 @@ namespace NMib::NStorage
 	template <typename t_CIndex, typename ...tp_CTypes, t_CIndex ...tp_Member>
 	template <NTraits::TCIntFromSizeLarger<sizeof(t_CIndex)> tf_iMember>
 	mark_nodebug inline_small auto TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::fp_GetAs() const
-		-> TCEnableIf<!NTraits::cIsVoid<typename TCEvalReturnTypeConst<tf_iMember>::CType>, typename TCEvalReturnTypeConst<tf_iMember>::CType>
+		-> TCEnableIf
+		<
+			!NTraits::cIsVoid<typename TCEvalReturnTypeConst<tf_iMember>::CType> && !NTraits::cIsReference<typename TCEvalReturnTypeConst<tf_iMember>::CMemberType>
+			, typename TCEvalReturnTypeConst<tf_iMember>::CType
+		>
+	{
+		using CType = TCTypeFromMemberInt<tf_iMember>; // NOLINT(malterlib-type-naming): the type of a member, which can be an enum
+		using CConstructType = typename TCEvalConstructType<tf_iMember>::CType; // NOLINT(malterlib-type-naming): the type of a member, which can be an enum
+
+		CConstructType const *pRet = (CConstructType const *)mp_Storage.m_Storage;
+
+		using CReturnType = typename TCEvalReturnTypeConst<tf_iMember>::CType;
+		return TCEvalReturn<CType>::template fs_Value<CReturnType>(pRet);
+	}
+
+	template <typename t_CIndex, typename ...tp_CTypes, t_CIndex ...tp_Member>
+	template <NTraits::TCIntFromSizeLarger<sizeof(t_CIndex)> tf_iMember>
+	mark_nodebug inline_small auto TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::fp_GetAs() const
+		-> TCEnableIf
+		<
+			!NTraits::cIsVoid<typename TCEvalReturnTypeConst<tf_iMember>::CType> && NTraits::cIsReference<typename TCEvalReturnTypeConst<tf_iMember>::CMemberType>
+			, typename TCEvalReturnTypeConst<tf_iMember>::CType
+		>
 	{
 		using CType = TCTypeFromMemberInt<tf_iMember>; // NOLINT(malterlib-type-naming): the type of a member, which can be an enum
 		using CConstructType = typename TCEvalConstructType<tf_iMember>::CType; // NOLINT(malterlib-type-naming): the type of a member, which can be an enum

@@ -204,7 +204,7 @@ namespace NMib::NStorage
 	}
 
 	template <typename t_CType, EOptionalMoveSemantics t_MoveSemantics>
-	t_CType const &TCOptional<t_CType, t_MoveSemantics>::f_Get(t_CType const &_Default) const
+	t_CType const &TCOptional<t_CType, t_MoveSemantics>::f_Get(DMibReturnsPart() t_CType const &_Default) const
 	{
 		if (this->f_GetTypeID() == 1)
 			return this->CVariant::template f_Get<1>();
