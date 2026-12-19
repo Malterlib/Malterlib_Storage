@@ -86,7 +86,7 @@ namespace NMib::NStorage
 		bool f_WasDestructed();
 
 		template <typename tf_FFunctor>
-		void f_ConstructFunctor(tf_FFunctor const &_fFunctor);
+		void f_ConstructFunctor(DMibRunsGivenFunctionInPlace tf_FFunctor const &_fFunctor);
 
 		template <typename ...tfp_CData>
 		void f_Construct(tfp_CData && ...p_Params);
