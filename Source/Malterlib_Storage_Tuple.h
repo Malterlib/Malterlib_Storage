@@ -105,9 +105,23 @@ namespace NMib::NStorage
 
 namespace NMib
 {
+	namespace NPrivate
+	{
+		template <umint t_Index, typename t_CTuple>
+		concept cIsReferenceElement = NTraits::cIsReference<std::tuple_element_t<t_Index, t_CTuple>>;
+	}
+
 	template <umint tf_Index, typename tf_CType>
-	mark_artificial mark_nodebug inline_always auto fg_Get(tf_CType &&_Tuple) noexcept
+	DMibUnverified mark_artificial mark_nodebug inline_always auto fg_Get(DMibReturnsPart() tf_CType &&_Tuple) noexcept
 		-> NTraits::TCPromoteQualifiers<tf_CType, decltype(std::get<tf_Index>(fg_RemoveQualifiers(fg_Forward<tf_CType>(_Tuple))))>
+		requires (!NPrivate::cIsReferenceElement<tf_Index, NTraits::TCRemoveReferenceAndQualifiers<tf_CType>>)
+	;
+
+	// What a reference element refers to is not in the tuple
+	template <umint tf_Index, typename tf_CType>
+	DMibUnverified mark_artificial mark_nodebug inline_always auto fg_Get(DMibReturnsReachable() tf_CType &&_Tuple) noexcept
+		-> NTraits::TCPromoteQualifiers<tf_CType, decltype(std::get<tf_Index>(fg_RemoveQualifiers(fg_Forward<tf_CType>(_Tuple))))>
+		requires (NPrivate::cIsReferenceElement<tf_Index, NTraits::TCRemoveReferenceAndQualifiers<tf_CType>>)
 	;
 
 	template <umint tf_Index, typename tf_CType>
