@@ -39,7 +39,7 @@ namespace NMib::NStorage::NReference
 	}
 
 	template <typename t_CType>
-	TCReference<t_CType>::TCReference(t_CType &_Param0)
+	TCReference<t_CType>::TCReference(DMibKeepsArgument t_CType &_Param0)
 	{
 		this->mp_Data.m_pPointTo = &_Param0;
 	}
@@ -84,13 +84,13 @@ namespace NMib::NStorage::NReference
 namespace NMib
 {
 	template <typename tf_CType>
-	NStorage::TCReference<tf_CType> fg_Reference(tf_CType &_Type)
+	NStorage::TCReference<tf_CType> fg_Reference(DMibReturnsPart() tf_CType &_Type)
 	{
 		return NStorage::TCReference<tf_CType>(_Type);
 	}
 
 	template <typename tf_CType>
-	NStorage::TCReference<NTraits::TCAddConst<tf_CType>> fg_ConstReference(tf_CType const &_Type)
+	NStorage::TCReference<NTraits::TCAddConst<tf_CType>> fg_ConstReference(DMibReturnsPart() tf_CType const &_Type)
 	{
 		return NStorage::TCReference<NTraits::TCAddConst<tf_CType>>(_Type);
 	}
@@ -102,7 +102,7 @@ namespace NMib
 	}
 
 	template <typename tf_CType>
-	NStorage::TCReference<NTraits::TCAddConstVolatile<tf_CType>> fg_ConstVolatileReference(tf_CType const volatile &_Type)
+	NStorage::TCReference<NTraits::TCAddConstVolatile<tf_CType>> fg_ConstVolatileReference(DMibReturnsPart() tf_CType const volatile &_Type)
 	{
 		return NStorage::TCReference<NTraits::TCAddConstVolatile<tf_CType>>(_Type);
 	}
