@@ -45,7 +45,7 @@ namespace NMib::NStorage
 	}
 
 	template <typename t_CType>
-	auto TCAutoClearPtr<t_CType>::operator = (t_CType *_pPtr) -> TCAutoClearPtr &
+	auto TCAutoClearPtr<t_CType>::operator = (DMibKeepsArgument t_CType *_pPtr) -> TCAutoClearPtr &
 	{
 		fp_RemoveOld();
 		if (_pPtr)
@@ -144,7 +144,7 @@ namespace NMib::NStorage
 	}
 
 	template <typename t_CType>
-	auto TCAutoClearPtrDebug<t_CType>::operator = (t_CType *_pPtr) -> TCAutoClearPtrDebug &
+	auto TCAutoClearPtrDebug<t_CType>::operator = (DMibKeepsArgument t_CType *_pPtr) -> TCAutoClearPtrDebug &
 	{
 		fp_RemoveOld();
 
@@ -246,7 +246,7 @@ namespace NMib::NStorage
 	}
 
 	template <typename t_CType>
-	auto TCDebugPointer<t_CType>::operator = (t_CType *_pPtr) -> TCDebugPointer &
+	auto TCDebugPointer<t_CType>::operator = (DMibKeepsArgument t_CType *_pPtr) -> TCDebugPointer &
 	{
 		fp_RemoveOld();
 		if (_pPtr)
@@ -341,7 +341,7 @@ namespace NMib::NStorage
 	}
 
 	template <typename t_CType>
-	auto TCDebugPointer<t_CType>::operator = (t_CType *_pPtr) -> TCDebugPointer &
+	auto TCDebugPointer<t_CType>::operator = (DMibKeepsArgument t_CType *_pPtr) -> TCDebugPointer &
 	{
 		mp_pPointTo = _pPtr;
 		return *this;
@@ -410,7 +410,7 @@ namespace NMib::NStorage
 	}
 
 	template <typename t_CType>
-	TCPointer<t_CType>::TCPointer(t_CType *_pPtr)
+	TCPointer<t_CType>::TCPointer(DMibKeepsArgument t_CType *_pPtr)
 	{
 		mp_pPointTo = _pPtr;
 	}
@@ -429,7 +429,7 @@ namespace NMib::NStorage
 	}
 
 	template <typename t_CType>
-	auto TCPointer<t_CType>::operator = (t_CType *_pPtr) -> TCPointer &
+	auto TCPointer<t_CType>::operator = (DMibKeepsArgument t_CType *_pPtr) -> TCPointer &
 	{
 		mp_pPointTo = _pPtr;
 		return *this;

@@ -82,7 +82,7 @@ namespace NMib::NStorage
 		// Assign
 		TCAutoClearPtr(t_CType *_pPtr);
 		TCAutoClearPtr(TCAutoClearPtr const &_pOther);
-		TCAutoClearPtr &operator = (t_CType *_pPtr);
+		TCAutoClearPtr &operator = (DMibKeepsArgument t_CType *_pPtr);
 		TCAutoClearPtr &operator = (TCAutoClearPtr const &_pOther);
 
 		// Access
@@ -120,7 +120,7 @@ namespace NMib::NStorage
 		// Assign
 		TCAutoClearPtrDebug(t_CType *_pPtr);
 		TCAutoClearPtrDebug(TCAutoClearPtrDebug const &_pOther);
-		TCAutoClearPtrDebug &operator = (t_CType *_pPtr);
+		TCAutoClearPtrDebug &operator = (DMibKeepsArgument t_CType *_pPtr);
 		TCAutoClearPtrDebug &operator = (TCAutoClearPtrDebug const &_pOther);
 
 		// Access
@@ -166,7 +166,7 @@ namespace NMib::NStorage
 		// Assign
 		TCDebugPointer(t_CType *_pPtr);
 		TCDebugPointer(TCDebugPointer const &_Other);
-		TCDebugPointer &operator = (t_CType *_pPtr);
+		TCDebugPointer &operator = (DMibKeepsArgument t_CType *_pPtr);
 		TCDebugPointer &operator = (TCDebugPointer const &_Other);
 
 		// Access
@@ -206,7 +206,7 @@ namespace NMib::NStorage
 		// Assign
 		TCDebugPointer(t_CType *_pPtr);
 		TCDebugPointer(TCDebugPointer const &_pOther);
-		TCDebugPointer &operator = (t_CType *_pPtr);
+		TCDebugPointer &operator = (DMibKeepsArgument t_CType *_pPtr);
 		TCDebugPointer &operator = (TCDebugPointer const &_pOther);
 
 		// Access
@@ -245,11 +245,11 @@ namespace NMib::NStorage
 		TCPointer();
 
 		// Assign
-		TCPointer(t_CType *_pPtr);
+		TCPointer(DMibKeepsArgument t_CType *_pPtr);
 		template <typename tf_CType>
 		TCPointer(TCExplicit<tf_CType> &&_Other);
 		TCPointer(TCPointer const &_pOther);
-		TCPointer &operator = (t_CType *_pPtr);
+		TCPointer &operator = (DMibKeepsArgument t_CType *_pPtr);
 		TCPointer &operator = (TCPointer const &_pOther);
 		template <typename tf_CType>
 		TCPointer &operator = (TCExplicit<tf_CType> &&_Other);
