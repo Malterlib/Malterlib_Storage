@@ -560,7 +560,7 @@ namespace NMib::NStorage
 	}
 
 	template <typename tf_CObjectType>
-	NMemory::CCapturedDelete fg_DeleteWeakObjectGetCapturedDelete(tf_CObjectType *_pObject)
+	NMemory::CCapturedDelete fg_DeleteWeakObjectGetCapturedDelete(DMibEndsArgument tf_CObjectType *_pObject)
 	{
 		DMibFastCheck(_pObject->m_RefCount.f_Get() == -1);
 
@@ -612,7 +612,7 @@ namespace NMib::NStorage
 	}
 
 	template <typename tf_CObjectType, typename tf_CAllocator>
-	void fg_DeleteWeakObject(tf_CAllocator &&_Allocator, tf_CObjectType *_pObject)
+	void fg_DeleteWeakObject(tf_CAllocator &&_Allocator, DMibEndsArgument tf_CObjectType *_pObject)
 	{
 		NMemory::CCapturedDelete CapturedDelete = fg_DeleteWeakObjectGetCapturedDelete(_pObject);
 

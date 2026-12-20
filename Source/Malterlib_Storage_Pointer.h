@@ -449,10 +449,10 @@ namespace NMib::NStorage
 	}
 
 	template <typename tf_CObjectType>
-	NMemory::CCapturedDelete fg_DeleteWeakObjectGetCapturedDelete(tf_CObjectType *_pObject);
+	NMemory::CCapturedDelete fg_DeleteWeakObjectGetCapturedDelete(DMibEndsArgument tf_CObjectType *_pObject);
 
 	template <typename tf_CObjectType, typename tf_CAllocator>
-	void fg_DeleteWeakObject(tf_CAllocator &&_Allocator, tf_CObjectType *_pObject);
+	void fg_DeleteWeakObject(tf_CAllocator &&_Allocator, DMibEndsArgument tf_CObjectType *_pObject);
 
 	namespace NPrivate
 	{
@@ -532,7 +532,7 @@ namespace NMib::NStorage
 
 		TCSharedPointer<t_CType const, tp_COptions...> f_ShareAsConst() const;
 
-		void f_ForceDelete();
+		DMibReplacesHeldValue void f_ForceDelete();
 
 		DMibReleasesOwned t_CType *f_Detach();
 		bool f_Clear();
@@ -636,7 +636,7 @@ namespace NMib::NStorage
 
 		CInternalData *fp_Get() const;
 
-		bool fp_Delete();
+		DMibReplacesHeldValue bool fp_Delete();
 
 		CData mp_Data;
 	};
