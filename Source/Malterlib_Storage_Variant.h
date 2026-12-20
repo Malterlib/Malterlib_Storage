@@ -859,15 +859,15 @@ namespace NMib::NStorage
 		;
 
 		template <CIndexInteger tf_iMember>
-		void fp_SetNoRet();
+		DMibConstructsInPlace void fp_SetNoRet();
 
 		template <CIndexInteger tf_iMember, typename tf_CParam0>
-		void fp_SetNoRet(tf_CParam0 &&_Param0)
+		DMibConstructsInPlace void fp_SetNoRet(tf_CParam0 &&_Param0)
 			requires (NTraits::cIsConstructibleWith<TCTypeFromMemberInt<tf_iMember>, tf_CParam0 &&>)
 		;
 
 		template <CIndexInteger tf_iMember, typename tf_CParam0, typename ...tfp_CParams>
-		void fp_SetNoRet(tf_CParam0 &&_Param0, tfp_CParams && ...p_Params)
+		DMibConstructsInPlace void fp_SetNoRet(tf_CParam0 &&_Param0, tfp_CParams && ...p_Params)
 			requires (NTraits::cIsConstructibleWith<TCTypeFromMemberInt<tf_iMember>, tf_CParam0 &&, tfp_CParams && ...>)
 		;
 
