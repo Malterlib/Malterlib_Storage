@@ -9,10 +9,12 @@
 namespace NMib
 {
 	template <typename tf_CVisitor, typename tf_CToVisit0>
-	void fg_Visit(tf_CVisitor &&_Visitor, tf_CToVisit0 &&_ToVisit0) noexcept(noexcept(fg_Forward<tf_CToVisit0>(_ToVisit0).f_Visit(fg_Forward<tf_CVisitor>(_Visitor))));
+	void fg_Visit(DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor, tf_CToVisit0 &&_ToVisit0)
+		noexcept(noexcept(fg_Forward<tf_CToVisit0>(_ToVisit0).f_Visit(fg_Forward<tf_CVisitor>(_Visitor))))
+	;
 
 	template <typename tf_CReturn, typename tf_CVisitor, typename tf_CToVisit0>
-	auto fg_VisitRet(tf_CVisitor &&_Visitor, tf_CToVisit0 &&_ToVisit0)
+	auto fg_VisitRet(DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor, tf_CToVisit0 &&_ToVisit0)
 		noexcept(noexcept(fg_Forward<tf_CToVisit0>(_ToVisit0).template f_VisitRet<tf_CReturn>(fg_Forward<tf_CVisitor>(_Visitor))))
 		-> tf_CReturn
 	;
@@ -23,7 +25,7 @@ namespace NMib
 		template <typename t_CInnerVisitor, typename t_CValue>
 		struct TCValueVisitor
 		{
-			TCValueVisitor(t_CInnerVisitor _Visitor, t_CValue _Value);
+			TCValueVisitor(DMibKeepsArgument t_CInnerVisitor _Visitor, DMibKeepsArgument t_CValue _Value);
 
 			template <typename tf_CType>
 			t_CRet operator () (tf_CType &&_Type) noexcept(noexcept(m_Visitor(fg_Forward<t_CValue>(m_Value), fg_Forward<tf_CType>(_Type))));
@@ -32,7 +34,7 @@ namespace NMib
 			t_CValue m_Value;
 		};
 
-		TCInnerVisitor(t_CVisitor _Visitor, t_CToVisit _ToVisit);
+		TCInnerVisitor(DMibKeepsArgument t_CVisitor _Visitor, DMibKeepsArgument t_CToVisit _ToVisit);
 
 		template <typename tf_CType>
 		t_CRet operator () (tf_CType &&_Value) noexcept(noexcept(fg_VisitRet<t_CRet>(TCValueVisitor<t_CVisitor, tf_CType>(m_Visitor, _Value), fg_Forward<t_CToVisit>(m_ToVisit))));
@@ -47,7 +49,7 @@ namespace NMib
 		template <typename t_CInnerVisitor, typename t_CValue>
 		struct TCValueVisitor
 		{
-			TCValueVisitor(t_CInnerVisitor _Visitor, t_CValue _Value);
+			TCValueVisitor(DMibKeepsArgument t_CInnerVisitor _Visitor, DMibKeepsArgument t_CValue _Value);
 
 			template <typename tf_CType>
 			void operator () (tf_CType &&_Type) noexcept(noexcept(m_Visitor(fg_Forward<t_CValue>(m_Value), fg_Forward<tf_CType>(_Type))));
@@ -56,7 +58,7 @@ namespace NMib
 			t_CValue m_Value;
 		};
 
-		TCInnerVisitor(t_CVisitor _Visitor, t_CToVisit _ToVisit);
+		TCInnerVisitor(DMibKeepsArgument t_CVisitor _Visitor, DMibKeepsArgument t_CToVisit _ToVisit);
 
 		template <typename tf_CType>
 		void operator () (tf_CType &&_Value) noexcept(noexcept(fg_Visit(TCValueVisitor<t_CVisitor, tf_CType>(m_Visitor, _Value), fg_Forward<t_CToVisit>(m_ToVisit))));
@@ -589,23 +591,23 @@ namespace NMib::NStorage
 		struct TCCallVisitor
 		{
 			template <typename tf_CThis, typename tf_CVisitor>
-			mark_artificial inline_small static void fs_Call(tf_CThis &&_pThis, tf_CVisitor &&_Visitor)
+			mark_artificial inline_small static void fs_Call(tf_CThis &&_pThis, DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor)
 				noexcept(noexcept((fg_Forward<tf_CVisitor>(_Visitor))((fg_Forward<tf_CThis>(_pThis))->template fp_GetAs<t_iMember>())))
 			;
 
 			template <typename tf_CRet, typename tf_CThis, typename tf_CVisitor>
-			mark_artificial inline_small static auto fs_CallRet(tf_CThis &&_pThis, tf_CVisitor &&_Visitor)
+			mark_artificial inline_small static auto fs_CallRet(tf_CThis &&_pThis, DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor)
 				noexcept(noexcept((fg_Forward<tf_CVisitor>(_Visitor))((fg_Forward<tf_CThis>(_pThis))->template fp_GetAs<t_iMember>())))
 				-> tf_CRet
 			;
 
 			template <typename tf_CThis, typename tf_CVisitor>
-			mark_artificial inline_small static void fs_CallFirst(tf_CThis &&_pThis, tf_CVisitor &&_Visitor)
+			mark_artificial inline_small static void fs_CallFirst(tf_CThis &&_pThis, DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor)
 				noexcept(noexcept((fg_Forward<tf_CVisitor>(_Visitor))((fg_Forward<tf_CThis>(_pThis))->template fp_GetAs<t_iMember>())))
 			;
 
 			template <typename tf_CRet, typename tf_CThis, typename tf_CVisitor>
-			mark_artificial inline_small static auto fs_CallFirstRet(tf_CThis &&_pThis, tf_CVisitor &&_Visitor)
+			mark_artificial inline_small static auto fs_CallFirstRet(tf_CThis &&_pThis, DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor)
 				noexcept(noexcept((fg_Forward<tf_CVisitor>(_Visitor))((fg_Forward<tf_CThis>(_pThis))->template fp_GetAs<t_iMember>())))
 				-> tf_CRet
 			;
@@ -615,39 +617,44 @@ namespace NMib::NStorage
 		struct TCCallVisitor<t_iMember, void>
 		{
 			template <typename tf_CThis, typename tf_CVisitor>
-			mark_artificial inline_small static void fs_Call(tf_CThis &&_pThis, tf_CVisitor &&_Visitor) noexcept;
+			mark_artificial inline_small static void fs_Call(tf_CThis &&_pThis, DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor) noexcept;
 
 			template <typename tf_CRet, typename tf_CThis, typename tf_CVisitor>
-			mark_artificial inline_small static tf_CRet fs_CallRet(tf_CThis &&_pThis, tf_CVisitor &&_Visitor);
+			mark_artificial inline_small static tf_CRet fs_CallRet(tf_CThis &&_pThis, DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor);
 
 			template <typename tf_CThis, typename tf_CVisitor>
-			mark_artificial inline_small static void fs_CallFirst(tf_CThis &&_pThis, tf_CVisitor &&_Visitor) noexcept(noexcept((fg_Forward<tf_CVisitor>(_Visitor))(CVoidTag())));
+			mark_artificial inline_small static void fs_CallFirst(tf_CThis &&_pThis, DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor)
+				noexcept(noexcept((fg_Forward<tf_CVisitor>(_Visitor))(CVoidTag())))
+			;
 
 			template <typename tf_CRet, typename tf_CThis, typename tf_CVisitor>
-			mark_artificial inline_small static tf_CRet fs_CallFirstRet(tf_CThis &&_pThis, tf_CVisitor &&_Visitor) noexcept(noexcept((fg_Forward<tf_CVisitor>(_Visitor))(CVoidTag())));
+			mark_artificial inline_small static auto fs_CallFirstRet(tf_CThis &&_pThis, DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor)
+				noexcept(noexcept((fg_Forward<tf_CVisitor>(_Visitor))(CVoidTag())))
+				-> tf_CRet
+			;
 		};
 
 		template <CIndexInteger t_iMember, typename t_CReturnType = typename TCEvalReturnType<t_iMember>::CType>
 		struct TCCallVisitorStorage
 		{
 			template <typename tf_CThis, typename tf_CVisitor>
-			mark_artificial inline_small static void fs_Call(tf_CThis &&_pThis, tf_CVisitor &&_Visitor)
+			mark_artificial inline_small static void fs_Call(tf_CThis &&_pThis, DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor)
 				noexcept(noexcept((fg_Forward<tf_CVisitor>(_Visitor))((fg_Forward<tf_CThis>(_pThis))->template fp_GetAsStorage<t_iMember>())))
 			;
 
 			template <typename tf_CRet, typename tf_CThis, typename tf_CVisitor>
-			mark_artificial inline_small static auto fs_CallRet(tf_CThis &&_pThis, tf_CVisitor &&_Visitor)
+			mark_artificial inline_small static auto fs_CallRet(tf_CThis &&_pThis, DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor)
 				noexcept(noexcept((fg_Forward<tf_CVisitor>(_Visitor))((fg_Forward<tf_CThis>(_pThis))->template fp_GetAsStorage<t_iMember>())))
 				-> tf_CRet
 			;
 
 			template <typename tf_CThis, typename tf_CVisitor>
-			mark_artificial inline_small static void fs_CallFirst(tf_CThis &&_pThis, tf_CVisitor &&_Visitor)
+			mark_artificial inline_small static void fs_CallFirst(tf_CThis &&_pThis, DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor)
 				noexcept(noexcept((fg_Forward<tf_CVisitor>(_Visitor))((fg_Forward<tf_CThis>(_pThis))->template fp_GetAsStorage<t_iMember>())))
 			;
 
 			template <typename tf_CRet, typename tf_CThis, typename tf_CVisitor>
-			mark_artificial inline_small static auto fs_CallFirstRet(tf_CThis &&_pThis, tf_CVisitor &&_Visitor)
+			mark_artificial inline_small static auto fs_CallFirstRet(tf_CThis &&_pThis, DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor)
 				noexcept(noexcept((fg_Forward<tf_CVisitor>(_Visitor))((fg_Forward<tf_CThis>(_pThis))->template fp_GetAsStorage<t_iMember>())))
 				-> tf_CRet
 			;
@@ -657,39 +664,44 @@ namespace NMib::NStorage
 		struct TCCallVisitorStorage<t_iMember, void>
 		{
 			template <typename tf_CThis, typename tf_CVisitor>
-			mark_artificial inline_small static void fs_Call(tf_CThis &&_pThis, tf_CVisitor &&_Visitor) noexcept;
+			mark_artificial inline_small static void fs_Call(tf_CThis &&_pThis, DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor) noexcept;
 
 			template <typename tf_CRet, typename tf_CThis, typename tf_CVisitor>
-			mark_artificial inline_small static tf_CRet fs_CallRet(tf_CThis &&_pThis, tf_CVisitor &&_Visitor);
+			mark_artificial inline_small static tf_CRet fs_CallRet(tf_CThis &&_pThis, DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor);
 
 			template <typename tf_CThis, typename tf_CVisitor>
-			mark_artificial inline_small static void fs_CallFirst(tf_CThis &&_pThis, tf_CVisitor &&_Visitor) noexcept(noexcept((fg_Forward<tf_CVisitor>(_Visitor))(CVoidTag())));
+			mark_artificial inline_small static void fs_CallFirst(tf_CThis &&_pThis, DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor)
+				noexcept(noexcept((fg_Forward<tf_CVisitor>(_Visitor))(CVoidTag())))
+			;
 
 			template <typename tf_CRet, typename tf_CThis, typename tf_CVisitor>
-			mark_artificial inline_small static tf_CRet fs_CallFirstRet(tf_CThis &&_pThis, tf_CVisitor &&_Visitor) noexcept(noexcept((fg_Forward<tf_CVisitor>(_Visitor))(CVoidTag())));
+			mark_artificial inline_small static auto fs_CallFirstRet(tf_CThis &&_pThis, DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor)
+				noexcept(noexcept((fg_Forward<tf_CVisitor>(_Visitor))(CVoidTag())))
+				-> tf_CRet
+			;
 		};
 
 		template <CIndexInteger t_iMember, typename t_CReturnType = typename TCEvalReturnType<t_iMember>::CType>
 		struct TCCallVisitorSet
 		{
 			template <typename tf_CThis, typename tf_CVisitor>
-			mark_artificial inline_small static void fs_Call(tf_CThis &&_pThis, tf_CVisitor &&_Visitor)
+			mark_artificial inline_small static void fs_Call(tf_CThis &&_pThis, DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor)
 				noexcept(noexcept((fg_Forward<tf_CVisitor>(_Visitor))((fg_Forward<tf_CThis>(_pThis))->template f_Set<t_CIndex(t_iMember)>())))
 			;
 
 			template <typename tf_CRet, typename tf_CThis, typename tf_CVisitor>
-			mark_artificial inline_small static auto fs_CallRet(tf_CThis &&_pThis, tf_CVisitor &&_Visitor)
+			mark_artificial inline_small static auto fs_CallRet(tf_CThis &&_pThis, DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor)
 				noexcept(noexcept((fg_Forward<tf_CVisitor>(_Visitor))((fg_Forward<tf_CThis>(_pThis))->template f_Set<t_CIndex(t_iMember)>())))
 				-> tf_CRet
 			;
 
 			template <typename tf_CThis, typename tf_CVisitor>
-			mark_artificial inline_small static void fs_CallFirst(tf_CThis &&_pThis, tf_CVisitor &&_Visitor)
+			mark_artificial inline_small static void fs_CallFirst(tf_CThis &&_pThis, DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor)
 				noexcept(noexcept((fg_Forward<tf_CVisitor>(_Visitor))((fg_Forward<tf_CThis>(_pThis))->template f_Set<t_CIndex(t_iMember)>())))
 			;
 
 			template <typename tf_CRet, typename tf_CThis, typename tf_CVisitor>
-			mark_artificial inline_small static auto fs_CallFirstRet(tf_CThis &&_pThis, tf_CVisitor &&_Visitor)
+			mark_artificial inline_small static auto fs_CallFirstRet(tf_CThis &&_pThis, DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor)
 				noexcept(noexcept((fg_Forward<tf_CVisitor>(_Visitor))((fg_Forward<tf_CThis>(_pThis))->template f_Set<t_CIndex(t_iMember)>())))
 				-> tf_CRet
 			;
@@ -699,20 +711,20 @@ namespace NMib::NStorage
 		struct TCCallVisitorSet<t_iMember, void>
 		{
 			template <typename tf_CThis, typename tf_CVisitor>
-			mark_artificial inline_small static void fs_Call(tf_CThis &&_pThis, tf_CVisitor &&_Visitor)
+			mark_artificial inline_small static void fs_Call(tf_CThis &&_pThis, DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor)
 				noexcept(noexcept(fg_Forward<tf_CThis>(_pThis)->template f_Set<t_CIndex(t_iMember)>()))
 			;
 
 			template <typename tf_CRet, typename tf_CThis, typename tf_CVisitor>
-			mark_artificial inline_small static tf_CRet fs_CallRet(tf_CThis &&_pThis, tf_CVisitor &&_Visitor);
+			mark_artificial inline_small static tf_CRet fs_CallRet(tf_CThis &&_pThis, DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor);
 
 			template <typename tf_CThis, typename tf_CVisitor>
-			mark_artificial inline_small static void fs_CallFirst(tf_CThis &&_pThis, tf_CVisitor &&_Visitor)
+			mark_artificial inline_small static void fs_CallFirst(tf_CThis &&_pThis, DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor)
 				noexcept(noexcept(fg_Forward<tf_CThis>(_pThis)->template f_Set<t_CIndex(t_iMember)>()) && noexcept((fg_Forward<tf_CVisitor>(_Visitor))(CVoidTag())))
 			;
 
 			template <typename tf_CRet, typename tf_CThis, typename tf_CVisitor>
-			mark_artificial inline_small static auto fs_CallFirstRet(tf_CThis &&_pThis, tf_CVisitor &&_Visitor)
+			mark_artificial inline_small static auto fs_CallFirstRet(tf_CThis &&_pThis, DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor)
 				noexcept(noexcept(fg_Forward<tf_CThis>(_pThis)->template f_Set<t_CIndex(t_iMember)>()) && noexcept((fg_Forward<tf_CVisitor>(_Visitor))(CVoidTag())))
 				-> tf_CRet
 			;
@@ -722,24 +734,24 @@ namespace NMib::NStorage
 		struct TCEvalReturn
 		{
 			template <typename tf_CType0, typename tf_CType1>
-			mark_nodebug inline_small static auto fs_Value(tf_CType1 &&_pToRet) -> decltype(*_pToRet);
+			mark_nodebug inline_small static auto fs_Value(DMibReturnsReachable() tf_CType1 &&_pToRet) -> decltype(*_pToRet);
 		};
 
 		template <typename t_CType>
 		struct TCEvalReturn<t_CType, false, true>
 		{
 			template <typename tf_CType0, typename tf_CType1>
-			mark_nodebug inline_small static t_CType &fs_Value(tf_CType1 &&_pToRet);
+			mark_nodebug inline_small static t_CType &fs_Value(DMibReturnsReachable() tf_CType1 &&_pToRet);
 		};
 
 		template <typename t_CType>
 		struct TCEvalReturn<t_CType, true, false>
 		{
 			template <typename tf_CType0, typename tf_CType1>
-			mark_nodebug inline_small static TCEnableIf<NTraits::cIsLValueReference<tf_CType0>, tf_CType0> fs_Value(tf_CType1 &&_pToRet);
+			mark_nodebug inline_small static TCEnableIf<NTraits::cIsLValueReference<tf_CType0>, tf_CType0> fs_Value(DMibReturnsReachable() tf_CType1 &&_pToRet);
 
 			template <typename tf_CType0, typename tf_CType1>
-			mark_nodebug inline_small static TCEnableIf<!NTraits::cIsLValueReference<tf_CType0>, tf_CType0> fs_Value(tf_CType1 &&_pToRet);
+			mark_nodebug inline_small static TCEnableIf<!NTraits::cIsLValueReference<tf_CType0>, tf_CType0> fs_Value(DMibReturnsReachable() tf_CType1 &&_pToRet);
 		};
 
 		template <typename t_CParam>
@@ -1130,7 +1142,7 @@ namespace NMib::NStorage
 		;
 
 		template <typename tf_CVisitor>
-		inline_always void f_Visit(tf_CVisitor &&_Visitor)
+		inline_always void f_Visit(DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor)
 			noexcept
 			(
 				noexcept(TCCallVisitor<mcp_Member0>::fs_CallFirst(this, fg_Forward<tf_CVisitor>(_Visitor)))
@@ -1139,7 +1151,7 @@ namespace NMib::NStorage
 		;
 
 		template <typename tf_CVisitor>
-		inline_always void f_Visit(tf_CVisitor &&_Visitor) const
+		inline_always void f_Visit(DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor) const
 			noexcept
 			(
 				noexcept(TCCallVisitor<mcp_Member0>::fs_CallFirst(this, fg_Forward<tf_CVisitor>(_Visitor)))
@@ -1148,7 +1160,7 @@ namespace NMib::NStorage
 		;
 
 		template <typename tf_CReturn, typename tf_CVisitor>
-		inline_always auto f_VisitRet(tf_CVisitor &&_Visitor)
+		inline_always auto f_VisitRet(DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor)
 			noexcept
 			(
 				noexcept(TCCallVisitor<mcp_Member0>::template fs_CallFirstRet<tf_CReturn>(this, fg_Forward<tf_CVisitor>(_Visitor)))
@@ -1158,7 +1170,7 @@ namespace NMib::NStorage
 		;
 
 		template <typename tf_CReturn, typename tf_CVisitor>
-		inline_always auto f_VisitRet(tf_CVisitor &&_Visitor) const
+		inline_always auto f_VisitRet(DMibRunsGivenFunctionInPlace tf_CVisitor &&_Visitor) const
 			noexcept
 			(
 				noexcept(TCCallVisitor<mcp_Member0>::template fs_CallFirstRet<tf_CReturn>(this, fg_Forward<tf_CVisitor>(_Visitor)))
