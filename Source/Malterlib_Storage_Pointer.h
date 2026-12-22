@@ -480,6 +480,7 @@ namespace NMib::NStorage
 		// Declared before the public section, which uses them.
 		using COptions = NPrivate::TCParseSharedPointerOptions<tp_COptions...>;
 		using CAllocator = typename COptions::CAllocator;
+		static_assert(!CAllocator::mc_CanBeStatic, "The object can lie inside the allocator, which the other pointers to it don't keep alive");
 
 	public: // NOLINT(malterlib-member-order): The public declarations use CAllocator.
 		using CWeakPointer = TCWeakPointer<t_CType, CAllocator>;
@@ -663,6 +664,7 @@ namespace NMib::NStorage
 
 		// Declared before the public section, which uses them.
 		using CAllocator = typename NPrivate::TCParseSharedPointerOptions<tp_COptions...>::CAllocator;
+		static_assert(!CAllocator::mc_CanBeStatic, "The object can lie inside the allocator, which the other pointers to it don't keep alive");
 		using CData = NPrivate::TCSharedPointerData<t_CType, CAllocator, ESharedPointerOption_SupportWeakPointer>;
 		using CInternalData = typename CData::CInternalData;
 

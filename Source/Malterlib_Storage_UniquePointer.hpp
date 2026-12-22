@@ -130,6 +130,8 @@ namespace NMib::NStorage
 		requires (NPrivate::TCIsValidConversion<t_CType, tf_CType, CAllocator, typename TCUniquePointer<tf_CType, tfp_COptions...>::CAllocator>::mc_Value)
 		: mp_Data(fg_Move(_pOther.fp_GetAllocator()))
 	{
+		static_assert(!CAllocator::mc_CanBeStatic, "The object can lie inside the allocator of the source, so it can't be taken over");
+
 		mp_Data.m_pPointTo = _pOther.f_Detach();
 	}
 
@@ -137,6 +139,8 @@ namespace NMib::NStorage
 	TCUniquePointer<t_CType, tp_COptions...>::TCUniquePointer(TCUniquePointer &&_pOther)
 		: mp_Data(fg_Move(_pOther.fp_GetAllocator()))
 	{
+		static_assert(!CAllocator::mc_CanBeStatic, "The object can lie inside the allocator of the source, so it can't be taken over");
+
 		mp_Data.m_pPointTo = _pOther.mp_Data.m_pPointTo;
 		_pOther.mp_Data.m_pPointTo = nullptr;
 	}
@@ -225,6 +229,8 @@ namespace NMib::NStorage
 	template <typename t_CType, typename ...tp_COptions>
 	auto TCUniquePointer<t_CType, tp_COptions...>::operator = (TCUniquePointer &&_pOther) -> TCUniquePointer &
 	{
+		static_assert(!CAllocator::mc_CanBeStatic, "The object can lie inside the allocator of the source, so it can't be taken over");
+
 		// The object this pointer lets go of can own the source
 		TCUniquePointer pSource(fg_Move(_pOther));
 
@@ -247,6 +253,8 @@ namespace NMib::NStorage
 	auto TCUniquePointer<t_CType, tp_COptions...>::operator = (TCUniquePointer<tf_CType, tfp_COptions...> &&_pOther) -> TCUniquePointer &
 		requires (NPrivate::TCIsValidConversion<t_CType, tf_CType, CAllocator, typename TCUniquePointer<tf_CType, tfp_COptions...>::CAllocator>::mc_Value)
 	{
+		static_assert(!CAllocator::mc_CanBeStatic, "The object can lie inside the allocator of the source, so it can't be taken over");
+
 		return *this = TCUniquePointer(fg_Move(_pOther));
 	}
 

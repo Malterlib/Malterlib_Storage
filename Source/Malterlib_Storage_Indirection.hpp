@@ -146,6 +146,8 @@ namespace NMib::NStorage::NIndirection
 	template <typename t_CType, typename t_CAllocator>
 	TCIndirection<t_CType, t_CAllocator>::TCIndirection(TCIndirection &&_Other)
 	{
+		static_assert(!t_CAllocator::mc_CanBeStatic, "The object can lie inside the allocator of the source, so it can't be taken over");
+
 		this->mp_Data.m_pPointTo = _Other.mp_Data.m_pPointTo;
 		_Other.mp_Data.m_pPointTo = nullptr;
 	}
@@ -175,6 +177,8 @@ namespace NMib::NStorage::NIndirection
 	template <typename t_CType, typename t_CAllocator>
 	TCIndirection<t_CType, t_CAllocator> &TCIndirection<t_CType, t_CAllocator>::operator = (TCIndirection &&_Other)
 	{
+		static_assert(!t_CAllocator::mc_CanBeStatic, "The object can lie inside the allocator of the source, so it can't be taken over");
+
 		this->fp_Delete();
 		this->mp_Data.m_pPointTo = _Other.mp_Data.m_pPointTo;
 		_Other.mp_Data.m_pPointTo = nullptr;
