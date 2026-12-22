@@ -10,7 +10,7 @@ namespace
 	struct CSharedWithWeakNode;
 }
 
-DMibDefineSharedPointerType(CSharedNode, false, false);
+DMibDefineSharedPointerType(CSharedNode, true, false);
 DMibDefineSharedPointerType(CSharedWithWeakNode, false, false);
 
 namespace
@@ -20,6 +20,7 @@ namespace
 	struct CNodeBase
 	{
 		CNodeBase(int _Value);
+		CNodeBase(CNodeBase const &_Other);
 		~CNodeBase();
 
 		int m_Value;
@@ -31,8 +32,15 @@ namespace
 		++g_nAlive;
 	}
 
+	CNodeBase::CNodeBase(CNodeBase const &_Other)
+		: m_Value(fg_Volatile(_Other.m_Value))
+	{
+		++g_nAlive;
+	}
+
 	CNodeBase::~CNodeBase()
 	{
+		fg_Volatile(m_Value) = -1;
 		--g_nAlive;
 	}
 
@@ -41,6 +49,7 @@ namespace
 	{
 		using CNodeBase::CNodeBase;
 
+		CIntrusiveRefCount m_RefCount;
 		TCSharedPointer<CSharedNode> m_pNext;
 	};
 
@@ -129,6 +138,59 @@ namespace
 					}
 				)
 			;
+		};
+
+		DMibTestSuite("UniqueConstruct")
+		{
+			TCUniquePointer<CUniqueNode> pNode = fg_Construct(1);
+			pNode->m_pNext = fg_Construct(5);
+
+			{
+				DMibTestPath("Construct");
+				pNode = fg_Construct(pNode->m_pNext->m_Value);
+				DMibExpect(pNode->m_Value, ==, 5);
+			}
+
+			{
+				DMibTestPath("Move");
+				TCUniquePointer<TCUniquePointer<CNodeBase>> pOuter = fg_Construct(fg_Construct(5));
+				auto *pInner = pOuter->f_Get();
+				pOuter = fg_Construct(fg_Move(*pOuter));
+				DMibExpect(pOuter->f_Get(), ==, pInner);
+			}
+
+			{
+				DMibTestPath("Copy");
+				TCUniquePointer<CNodeBase> pValue = fg_Construct(5);
+				auto &pAlias = pValue;
+				pValue = fg_Copy(pAlias);
+				DMibAssertTrue(!!pValue);
+				DMibExpect(pValue->m_Value, ==, 5);
+			}
+		};
+
+		DMibTestSuite("SharedExplicit")
+		{
+			g_nAlive = 0;
+			{
+				TCSharedPointer<CSharedNode> pNode = fg_Construct(1);
+				pNode->m_pNext = fg_Construct(2);
+
+				{
+					DMibTestPath("Owned");
+					pNode = fg_Explicit(pNode->m_pNext.f_Get());
+					DMibAssertTrue(!!pNode);
+					DMibExpect(pNode->m_Value, ==, 2);
+				}
+
+				{
+					DMibTestPath("Itself");
+					pNode = fg_Explicit(pNode.f_Get());
+					DMibAssertTrue(!!pNode);
+					DMibExpect(pNode->m_Value, ==, 2);
+				}
+			}
+			DMibExpect(g_nAlive, ==, 0)(NTest::ETestFlag_Aggregated);
 		};
 
 		DMibTestSuite("ToItself")

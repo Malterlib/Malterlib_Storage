@@ -212,18 +212,20 @@ namespace NMib::NStorage
 	template <typename tf_CType>
 	auto TCUniquePointer<t_CType, tp_COptions...>::operator = (TCExplicit<tf_CType> &&_Other) -> TCUniquePointer &
 	{
+		t_CType *pNew = *_Other;
+		if (pNew == mp_Data.m_pPointTo)
+			return *this;
+
 		fp_Delete();
-		mp_Data.m_pPointTo = *_Other;
+		mp_Data.m_pPointTo = pNew;
 		return *this;
 	}
 
 	template <typename t_CType, typename ...tp_COptions>
 	auto TCUniquePointer<t_CType, tp_COptions...>::operator = (TCCopy<TCUniquePointer> const &_Other) -> TCUniquePointer &
 	{
-		fp_Delete();
-		fp_GetAllocator() = (*_Other).fp_GetAllocator();
-		mp_Data.m_pPointTo = fg_ConstructObject<t_CType>(fp_GetAllocator(), *(*_Other).mp_Data.m_pPointTo);
-		return *this;
+		// The object this pointer lets go of can own the source, or be it
+		return *this = TCUniquePointer(_Other);
 	}
 
 	template <typename t_CType, typename ...tp_COptions>
@@ -263,8 +265,11 @@ namespace NMib::NStorage
 	auto TCUniquePointer<t_CType, tp_COptions...>::operator = (TCConstruct<tf_CType, tfp_CParams...> &&_CreateParams) -> TCUniquePointer &
 	{
 		static_assert(NTraits::cIsVoid<tf_CType> || NPrivate::TCIsValidConversion<t_CType, tf_CType, CAllocator, CAllocator>::mc_Value, "Not a valid conversion");
+
+		// The parameters can refer to the object this pointer lets go of
+		t_CType *pNew = _CreateParams.template f_Create<t_CType>(fp_GetAllocator());
 		fp_Delete();
-		mp_Data.m_pPointTo = _CreateParams.template f_Create<t_CType>(fp_GetAllocator());
+		mp_Data.m_pPointTo = pNew;
 		return *this;
 	}
 
