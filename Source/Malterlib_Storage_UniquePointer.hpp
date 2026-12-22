@@ -266,6 +266,10 @@ namespace NMib::NStorage
 	{
 		static_assert(NTraits::cIsVoid<tf_CType> || NPrivate::TCIsValidConversion<t_CType, tf_CType, CAllocator, CAllocator>::mc_Value, "Not a valid conversion");
 
+		// An allocator with room for one object only would put the new object on the old one. That holds for a placement allocator too, which can't be asked:
+		// a pointer with one is cleared before it is assigned a new object.
+		static_assert(!CAllocator::mc_CanBeStatic, "The new object could lie where the old one still is");
+
 		// The parameters can refer to the object this pointer lets go of
 		t_CType *pNew = _CreateParams.template f_Create<t_CType>(fp_GetAllocator());
 		fp_Delete();
