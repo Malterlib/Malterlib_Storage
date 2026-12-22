@@ -1094,11 +1094,9 @@ namespace NMib::NStorage
 		{
 			using CConstructType = typename TCEvalConstructType<tf_iMember>::CType;
 
-			auto pRet = new(mp_Storage.m_Storage) CConstructType();
-
+			new(mp_Storage.m_Storage) CConstructType();
 			fp_SetTypeID(tf_iMember);
-			using CReturnType = typename TCEvalReturnType<tf_iMember>::CType;
-			return TCEvalReturn<TCTypeFromMemberInt<tf_iMember>>::template fs_Value<CReturnType>(pRet);
+			return fp_GetAs<tf_iMember>();
 		}
 	}
 
@@ -1107,18 +1105,15 @@ namespace NMib::NStorage
 	auto TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::fp_Set(tf_CParam0 &&_Param0) -> typename TCEvalReturnType<tf_iMember>::CType
 		requires (NTraits::cIsConstructibleWith<TCTypeFromMemberInt<tf_iMember>, tf_CParam0 &&>)
 	{
-		using CType = TCTypeFromMemberInt<tf_iMember>;
 		using CConstructType = typename TCEvalConstructType<tf_iMember>::CType;
 
-		CConstructType *pRet;
 		if constexpr (NTraits::cIsReference<TCTypeFromMemberInt<tf_iMember>>)
-			pRet = new(mp_Storage.m_Storage) CConstructType(&_Param0);
+			new(mp_Storage.m_Storage) CConstructType(&_Param0);
 		else
-			pRet = new(mp_Storage.m_Storage) CConstructType(fg_Forward<tf_CParam0>(_Param0));
+			new(mp_Storage.m_Storage) CConstructType(fg_Forward<tf_CParam0>(_Param0));
 
 		fp_SetTypeID(tf_iMember);
-		using CReturnType = typename TCEvalReturnType<tf_iMember>::CType;
-		return TCEvalReturn<CType>::template fs_Value<CReturnType>(pRet);
+		return fp_GetAs<tf_iMember>();
 	}
 
 	template <typename t_CIndex, typename ...tp_CTypes, t_CIndex ...tp_Member>
@@ -1127,13 +1122,11 @@ namespace NMib::NStorage
 		-> typename TCEvalReturnType<tf_iMember>::CType
 		requires (NTraits::cIsConstructibleWith<TCTypeFromMemberInt<tf_iMember>, tf_CParam0 &&, tfp_CParams && ...>)
 	{
-		using CType = TCTypeFromMemberInt<tf_iMember>;
 		using CConstructType = typename TCEvalConstructType<tf_iMember>::CType;
 
-		auto pRet = new(mp_Storage.m_Storage) CConstructType(fg_Forward<tf_CParam0>(_Param0), fg_Forward<tfp_CParams>(p_Params)...);
+		new(mp_Storage.m_Storage) CConstructType(fg_Forward<tf_CParam0>(_Param0), fg_Forward<tfp_CParams>(p_Params)...);
 		fp_SetTypeID(tf_iMember);
-		using CReturnType = typename TCEvalReturnType<tf_iMember>::CType;
-		return TCEvalReturn<CType>::template fs_Value<CReturnType>(pRet);
+		return fp_GetAs<tf_iMember>();
 	}
 
 	template <typename t_CIndex, typename ...tp_CTypes, t_CIndex ...tp_Member>

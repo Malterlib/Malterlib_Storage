@@ -858,7 +858,7 @@ namespace NMib::NStorage
 		////////////////////////////////////////
 		//
 		template <CIndexInteger tf_iMember>
-		typename TCEvalReturnType<tf_iMember>::CType fp_Set();
+		DMibReturnsPart() typename TCEvalReturnType<tf_iMember>::CType fp_Set();
 
 		template <CIndexInteger tf_iMember, typename tf_CParam0>
 		typename TCEvalReturnType<tf_iMember>::CType fp_Set(tf_CParam0 &&_Param0)
