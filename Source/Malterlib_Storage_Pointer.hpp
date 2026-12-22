@@ -644,10 +644,8 @@ namespace NMib::NStorage
 	template <typename t_CType, typename ...tp_COptions>
 	void TCSharedPointer<t_CType, tp_COptions...>::fp_Set(CInternalData *_pPtr)
 	{
-		fp_Delete();
-		if (_pPtr)
-			_pPtr->m_RefCount.f_Increase(DIfRefCountDebugging(mp_Data.m_DebugRef));
-		mp_Data.m_pPointTo = _pPtr;
+		// Counted before this pointer lets go of what can own it
+		*this = TCSharedPointer(NPrivate::CShareAsConstTag(), fp_GetAllocator(), _pPtr);
 	}
 
 	template <typename t_CType, typename ...tp_COptions>
@@ -1261,10 +1259,8 @@ namespace NMib::NStorage
 	template <typename t_CType, typename ...tp_COptions>
 	void TCWeakPointer<t_CType, tp_COptions...>::fp_Set(CInternalData *_pPtr)
 	{
-		fp_Delete();
-		if (_pPtr)
-			_pPtr->m_RefCount.f_WeakIncrease(DIfRefCountDebugging(mp_Data.m_DebugRef));
-		mp_Data.m_pPointTo = _pPtr;
+		// Counted before this pointer lets go of what can own it
+		*this = TCWeakPointer(NPrivate::CShareAsConstTag(), fp_GetAllocator(), _pPtr);
 	}
 
 	template <typename t_CType, typename ...tp_COptions>
