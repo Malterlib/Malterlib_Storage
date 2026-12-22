@@ -1053,17 +1053,19 @@ namespace NMib::NStorage
 	template <typename t_CType, typename ...tp_COptions>
 	auto TCSharedPointer<t_CType, tp_COptions...>::operator = (TCSharedPointer &&_pOther) -> TCSharedPointer &
 	{
-		// The object this pointer lets go of can own the source
-		TCSharedPointer pSource(fg_Move(_pOther));
+		if (this == &_pOther)
+			return *this;
 
-		fp_Delete();
-		fp_GetAllocator() = fg_Move(pSource.fp_GetAllocator());
-		mp_Data.m_pPointTo = pSource.mp_Data.m_pPointTo;
-		pSource.mp_Data.m_pPointTo = nullptr;
+		// The object this pointer lets go of can own the source, so it ends last
+		TCSharedPointer pOld(fg_Move(*this));
+
+		fp_GetAllocator() = fg_Move(_pOther.fp_GetAllocator());
+		mp_Data.m_pPointTo = _pOther.mp_Data.m_pPointTo;
+		_pOther.mp_Data.m_pPointTo = nullptr;
 		DIfRefCountDebugging
 			(
 				if (mp_Data.m_pPointTo)
-					mp_Data.m_pPointTo->m_RefCount.f_Move(pSource.mp_Data.m_DebugRef, mp_Data.m_DebugRef);
+					mp_Data.m_pPointTo->m_RefCount.f_Move(_pOther.mp_Data.m_DebugRef, mp_Data.m_DebugRef);
 			)
 		;
 		return *this;
@@ -1517,17 +1519,19 @@ namespace NMib::NStorage
 	template <typename t_CType, typename ...tp_COptions>
 	auto TCWeakPointer<t_CType, tp_COptions...>::operator = (TCWeakPointer &&_pOther) -> TCWeakPointer &
 	{
-		// The object this pointer lets go of can own the source
-		TCWeakPointer pSource(fg_Move(_pOther));
+		if (this == &_pOther)
+			return *this;
 
-		fp_Delete();
-		fp_GetAllocator() = fg_Move(pSource.fp_GetAllocator());
-		mp_Data.m_pPointTo = pSource.mp_Data.m_pPointTo;
-		pSource.mp_Data.m_pPointTo = nullptr;
+		// The object this pointer lets go of can own the source, so it ends last
+		TCWeakPointer pOld(fg_Move(*this));
+
+		fp_GetAllocator() = fg_Move(_pOther.fp_GetAllocator());
+		mp_Data.m_pPointTo = _pOther.mp_Data.m_pPointTo;
+		_pOther.mp_Data.m_pPointTo = nullptr;
 		DIfRefCountDebugging
 			(
 				if (mp_Data.m_pPointTo)
-					mp_Data.m_pPointTo->m_RefCount.f_WeakMove(pSource.mp_Data.m_DebugRef, mp_Data.m_DebugRef);
+					mp_Data.m_pPointTo->m_RefCount.f_WeakMove(_pOther.mp_Data.m_DebugRef, mp_Data.m_DebugRef);
 			)
 		;
 		return *this;
