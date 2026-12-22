@@ -225,10 +225,12 @@ namespace NMib::NStorage
 	template <typename t_CType, typename ...tp_COptions>
 	auto TCUniquePointer<t_CType, tp_COptions...>::operator = (TCUniquePointer &&_pOther) -> TCUniquePointer &
 	{
+		// The object this pointer lets go of can own the source
+		TCUniquePointer pSource(fg_Move(_pOther));
+
 		fp_Delete();
-		fp_GetAllocator() = fg_Move(_pOther.fp_GetAllocator());
-		mp_Data.m_pPointTo = _pOther.mp_Data.m_pPointTo;
-		_pOther.mp_Data.m_pPointTo = nullptr;
+		fp_GetAllocator() = fg_Move(pSource.fp_GetAllocator());
+		mp_Data.m_pPointTo = pSource.f_Detach();
 		return *this;
 	}
 
@@ -245,10 +247,7 @@ namespace NMib::NStorage
 	auto TCUniquePointer<t_CType, tp_COptions...>::operator = (TCUniquePointer<tf_CType, tfp_COptions...> &&_pOther) -> TCUniquePointer &
 		requires (NPrivate::TCIsValidConversion<t_CType, tf_CType, CAllocator, typename TCUniquePointer<tf_CType, tfp_COptions...>::CAllocator>::mc_Value)
 	{
-		fp_Delete();
-		fp_GetAllocator() = fg_Move(_pOther.fp_GetAllocator());
-		mp_Data.m_pPointTo = _pOther.f_Detach();
-		return *this;
+		return *this = TCUniquePointer(fg_Move(_pOther));
 	}
 
 	template <typename t_CType, typename ...tp_COptions>

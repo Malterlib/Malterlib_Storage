@@ -1053,14 +1053,17 @@ namespace NMib::NStorage
 	template <typename t_CType, typename ...tp_COptions>
 	auto TCSharedPointer<t_CType, tp_COptions...>::operator = (TCSharedPointer &&_pOther) -> TCSharedPointer &
 	{
+		// The object this pointer lets go of can own the source
+		TCSharedPointer pSource(fg_Move(_pOther));
+
 		fp_Delete();
-		fp_GetAllocator() = fg_Move(_pOther.fp_GetAllocator());
-		mp_Data.m_pPointTo = _pOther.mp_Data.m_pPointTo;
-		_pOther.mp_Data.m_pPointTo = nullptr;
+		fp_GetAllocator() = fg_Move(pSource.fp_GetAllocator());
+		mp_Data.m_pPointTo = pSource.mp_Data.m_pPointTo;
+		pSource.mp_Data.m_pPointTo = nullptr;
 		DIfRefCountDebugging
 			(
 				if (mp_Data.m_pPointTo)
-					mp_Data.m_pPointTo->m_RefCount.f_Move(_pOther.mp_Data.m_DebugRef, mp_Data.m_DebugRef);
+					mp_Data.m_pPointTo->m_RefCount.f_Move(pSource.mp_Data.m_DebugRef, mp_Data.m_DebugRef);
 			)
 		;
 		return *this;
@@ -1069,10 +1072,7 @@ namespace NMib::NStorage
 	template <typename t_CType, typename ...tp_COptions>
 	auto TCSharedPointer<t_CType, tp_COptions...>::operator = (TCSharedPointer const &_pOther) -> TCSharedPointer &
 	{
-		fp_Delete();
-		fp_GetAllocator() = _pOther.fp_GetAllocator();
-		fp_SetInit(_pOther.mp_Data.m_pPointTo);
-		return *this;
+		return *this = TCSharedPointer(_pOther);
 	}
 
 	template <typename t_CType, typename ...tp_COptions>
@@ -1084,18 +1084,7 @@ namespace NMib::NStorage
 			&& !NPrivate::TCIsConstAddingConversion<t_CType, tf_CType>::mc_Value
 		)
 	{
-		fp_Delete();
-		fp_GetAllocator() = fg_Move(_pOther.fp_GetAllocator());
-		static_assert(mcp_bSupportWeak == TCSharedPointer<tf_CType, tfp_COptions...>::mcp_bSupportWeak);
-		mp_Data.m_pPointTo = NPrivate::fg_ConvertSharedPointer(_pOther.mp_Data.m_pPointTo, (CInternalData *)nullptr);
-		_pOther.mp_Data.m_pPointTo = nullptr;
-		DIfRefCountDebugging
-			(
-				if (mp_Data.m_pPointTo)
-					mp_Data.m_pPointTo->m_RefCount.f_Move(_pOther.mp_Data.m_DebugRef, mp_Data.m_DebugRef);
-			)
-		;
-		return *this;
+		return *this = TCSharedPointer(fg_Move(_pOther));
 	}
 
 	template <typename t_CType, typename ...tp_COptions>
@@ -1107,11 +1096,7 @@ namespace NMib::NStorage
 			&& !NPrivate::TCIsConstAddingConversion<t_CType, tf_CType>::mc_Value
 		)
 	{
-		fp_Delete();
-		fp_GetAllocator() = _pOther.fp_GetAllocator();
-		static_assert(mcp_bSupportWeak == TCSharedPointer<tf_CType, tfp_COptions...>::mcp_bSupportWeak);
-		fp_SetInit(NPrivate::fg_ConvertSharedPointer(_pOther.fp_Get(), (CInternalData *)nullptr));
-		return *this;
+		return *this = TCSharedPointer(_pOther);
 	}
 
 	template <typename t_CType, typename ...tp_COptions>
@@ -1532,14 +1517,17 @@ namespace NMib::NStorage
 	template <typename t_CType, typename ...tp_COptions>
 	auto TCWeakPointer<t_CType, tp_COptions...>::operator = (TCWeakPointer &&_pOther) -> TCWeakPointer &
 	{
+		// The object this pointer lets go of can own the source
+		TCWeakPointer pSource(fg_Move(_pOther));
+
 		fp_Delete();
-		fp_GetAllocator() = fg_Move(_pOther.fp_GetAllocator());
-		mp_Data.m_pPointTo = _pOther.mp_Data.m_pPointTo;
-		_pOther.mp_Data.m_pPointTo = nullptr;
+		fp_GetAllocator() = fg_Move(pSource.fp_GetAllocator());
+		mp_Data.m_pPointTo = pSource.mp_Data.m_pPointTo;
+		pSource.mp_Data.m_pPointTo = nullptr;
 		DIfRefCountDebugging
 			(
 				if (mp_Data.m_pPointTo)
-					mp_Data.m_pPointTo->m_RefCount.f_WeakMove(_pOther.mp_Data.m_DebugRef, mp_Data.m_DebugRef);
+					mp_Data.m_pPointTo->m_RefCount.f_WeakMove(pSource.mp_Data.m_DebugRef, mp_Data.m_DebugRef);
 			)
 		;
 		return *this;
@@ -1548,10 +1536,7 @@ namespace NMib::NStorage
 	template <typename t_CType, typename ...tp_COptions>
 	auto TCWeakPointer<t_CType, tp_COptions...>::operator = (TCWeakPointer const &_pOther) -> TCWeakPointer &
 	{
-		fp_Delete();
-		fp_GetAllocator() = _pOther.fp_GetAllocator();
-		fp_SetInit(_pOther.mp_Data.m_pPointTo);
-		return *this;
+		return *this = TCWeakPointer(_pOther);
 	}
 
 	template <typename t_CType, typename ...tp_COptions>
@@ -1563,11 +1548,7 @@ namespace NMib::NStorage
 			&& !NPrivate::TCIsConstAddingConversion<t_CType, tf_CType>::mc_Value
 		)
 	{
-		static_assert(TCSharedPointer<tf_CType, tfp_COptions...>::mcp_bSupportWeak, "The source TCSharedPointer does not support TCWeakPointer, please add CSupportWeakTag");
-		fp_Delete();
-		fp_GetAllocator() = _pOther.fp_GetAllocator();
-		fp_SetInit(NPrivate::fg_ConvertSharedPointer(_pOther.fp_Get(), (CInternalData *)nullptr));
-		return *this;
+		return *this = TCWeakPointer(_pOther);
 	}
 
 	template <typename t_CType, typename ...tp_COptions>
@@ -1579,12 +1560,7 @@ namespace NMib::NStorage
 			&& !NPrivate::TCIsConstAddingConversion<t_CType, tf_CType>::mc_Value
 		)
 	{
-		static_assert(TCSharedPointer<tf_CType, tfp_COptions...>::mcp_bSupportWeak, "The source TCSharedPointer does not support TCWeakPointer, please add CSupportWeakTag");
-		fp_Delete();
-		fp_GetAllocator() = fg_Move(_pOther.fp_GetAllocator());
-		fp_SetInit(NPrivate::fg_ConvertSharedPointer(_pOther.fp_Get(), (CInternalData *)nullptr));
-		_pOther.f_Clear();
-		return *this;
+		return *this = TCWeakPointer(fg_Move(_pOther));
 	}
 
 	template <typename t_CType, typename ...tp_COptions>
