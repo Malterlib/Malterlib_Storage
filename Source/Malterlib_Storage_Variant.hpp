@@ -1218,6 +1218,32 @@ namespace NMib::NStorage
 	}
 
 	template <typename t_CIndex, typename ...tp_CTypes, t_CIndex ...tp_Member>
+	template <typename tf_CMember>
+	consteval bool TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::fsp_IsReferenceMadeFromValue()
+	{
+		using CSource = typename tf_CMember::CType;
+
+		if constexpr (NTraits::cIsVoid<CSource> || NTraits::cIsReference<CSource>)
+			return false;
+		else
+		{
+			constexpr auto c_fIsReference = []<CIndexInteger tf_iMember>() consteval
+				{
+					if constexpr (tf_iMember < 0)
+						return false;
+					else
+						return NTraits::cIsReference<TCTypeFromMemberInt<tf_iMember>>;
+				}
+			;
+
+			return c_fIsReference.template operator ()<TCEvalOneParamConstruction<CSource const &>::mc_Value>()
+				|| c_fIsReference.template operator ()<TCEvalOneParamConstruction<CSource &>::mc_Value>()
+				|| c_fIsReference.template operator ()<TCEvalOneParamConstruction<CSource &&>::mc_Value>()
+			;
+		}
+	}
+
+	template <typename t_CIndex, typename ...tp_CTypes, t_CIndex ...tp_Member>
 	TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::CVariantVisitor_Move::CVariantVisitor_Move(TCVariantCommon &_This)
 		: m_This(_This)
 	{
@@ -1297,6 +1323,8 @@ namespace NMib::NStorage
 	template <typename tf_CIndex, typename ...tfp_CMembers>
 	TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::TCVariantCommon(TCVariantCommon<tf_CIndex, tfp_CMembers...> &&_Other)
 	{
+		static_assert(!(fsp_IsReferenceMadeFromValue<tfp_CMembers>() || ...), "A reference in the variant would refer to the value inside the source");
+
 		_Other.f_Visit(CVariantVisitor_Move(*this));
 #ifdef DDebugger_VisualStudio
 		TCVariantCommon::fp_ReferenceDebugInfo();
@@ -1316,6 +1344,8 @@ namespace NMib::NStorage
 	template <typename tf_CIndex, typename ...tfp_CMembers>
 	TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::TCVariantCommon(TCVariantCommon<tf_CIndex, tfp_CMembers...> const &_Other)
 	{
+		static_assert(!(fsp_IsReferenceMadeFromValue<tfp_CMembers>() || ...), "A reference in the variant would refer to the value inside the source");
+
 		_Other.f_Visit(CVariantVisitor_Copy(*this));
 #ifdef DDebugger_VisualStudio
 		TCVariantCommon::fp_ReferenceDebugInfo();
@@ -1344,6 +1374,8 @@ namespace NMib::NStorage
 	template <typename tf_CIndex, typename ...tfp_CMembers>
 	TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::TCVariantCommon(TCVariantCommon<tf_CIndex, tfp_CMembers...> &_Other)
 	{
+		static_assert(!(fsp_IsReferenceMadeFromValue<tfp_CMembers>() || ...), "A reference in the variant would refer to the value inside the source");
+
 		_Other.f_Visit(CVariantVisitor_Copy(*this));
 #ifdef DDebugger_VisualStudio
 		TCVariantCommon::fp_ReferenceDebugInfo();
@@ -1412,6 +1444,8 @@ namespace NMib::NStorage
 	auto TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::operator = (TCVariantCommon<tf_CIndex, tfp_CMembers...> &&_Other) -> TCVariantCommon &
 		requires (mcp_FirstNothrowDefaultConstructible != -1)
 	{
+		static_assert(!(fsp_IsReferenceMadeFromValue<tfp_CMembers>() || ...), "A reference in the variant would refer to the value inside the source");
+
 		// The value this variant lets go of can own the source
 		TCVariantCommon Source(fg_Move(_Other));
 
@@ -1463,6 +1497,8 @@ namespace NMib::NStorage
 	auto TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::operator = (TCVariantCommon<tf_CIndex, tfp_CMembers...> const &_Other) -> TCVariantCommon &
 		requires (mcp_FirstNothrowDefaultConstructible != -1)
 	{
+		static_assert(!(fsp_IsReferenceMadeFromValue<tfp_CMembers>() || ...), "A reference in the variant would refer to the value inside the source");
+
 		// The value this variant lets go of can own the source
 		TCVariantCommon Source(_Other);
 
@@ -1542,6 +1578,8 @@ namespace NMib::NStorage
 	auto TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::operator = (TCVariantCommon<tf_CIndex, tfp_CMembers...> &_Other) -> TCVariantCommon &
 		requires (mcp_FirstNothrowDefaultConstructible != -1)
 	{
+		static_assert(!(fsp_IsReferenceMadeFromValue<tfp_CMembers>() || ...), "A reference in the variant would refer to the value inside the source");
+
 		// The value this variant lets go of can own the source
 		TCVariantCommon Source(_Other);
 

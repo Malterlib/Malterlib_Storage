@@ -544,6 +544,10 @@ namespace NMib::NStorage
 			;
 		};
 
+		// A reference that is made from the value inside another variant refers to what ends with that variant
+		template <typename tf_CMember>
+		static consteval bool fsp_IsReferenceMadeFromValue();
+
 	private:
 		template <CIndexInteger t_iMember>
 		struct TCEvalConstructType
