@@ -1439,6 +1439,32 @@ namespace NMib::NStorage
 #endif
 	}
 
+	// Ends the current value and puts the value of a local in its place
+	template <typename t_CIndex, typename ...tp_CTypes, t_CIndex ...tp_Member>
+	void TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::fp_TakeOver(TCVariantCommon &_Source)
+	{
+		fp_DestroyCurrent(); // Cannot throw
+
+		if constexpr (mcp_bAllHasNothrowMoveConstructor && !mcp_bHasReference)
+			_Source.f_Visit(CVariantVisitor_Move(*this)); // Cannot throw
+		else if constexpr (mcp_bAllHasNothrowCopyConstructor)
+			fg_Const(_Source).f_Visit(CVariantVisitor_Copy(*this)); // Cannot throw
+		else if constexpr (mcp_bAllHasNothrowMoveConstructor)
+			_Source.f_Visit(CVariantVisitor_Move(*this)); // Cannot throw
+		else
+		{
+			try
+			{
+				_Source.f_Visit(CVariantVisitor_Move(*this));
+			}
+			catch (...)
+			{
+				fp_SetNoRet<mcp_FirstNothrowDefaultConstructible>();
+				throw;
+			}
+		}
+	}
+
 	template <typename t_CIndex, typename ...tp_CTypes, t_CIndex ...tp_Member>
 	template <typename tf_CIndex, typename ...tfp_CMembers>
 	auto TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::operator = (TCVariantCommon<tf_CIndex, tfp_CMembers...> &&_Other) -> TCVariantCommon &
@@ -1448,19 +1474,9 @@ namespace NMib::NStorage
 
 		// The value this variant lets go of can own the source
 		TCVariantCommon Source(fg_Move(_Other));
+		fp_TakeOver(Source);
 
-		fp_DestroyCurrent(); // Cannot throw
-
-		try
-		{
-			Source.f_Visit(CVariantVisitor_Move(*this));
-			return *this;
-		}
-		catch (...)
-		{
-			fp_SetNoRet<mcp_FirstNothrowDefaultConstructible>();
-			throw;
-		}
+		return *this;
 	}
 
 	template <typename t_CIndex, typename ...tp_CTypes, t_CIndex ...tp_Member>
@@ -1469,27 +1485,9 @@ namespace NMib::NStorage
 	{
 		// The value this variant lets go of can own the source
 		TCVariantCommon Source(fg_Move(_Other));
+		fp_TakeOver(Source);
 
-		fp_DestroyCurrent(); // Cannot throw
-
-		if constexpr (mcp_bAllHasNothrowMoveConstructor)
-		{
-			Source.f_Visit(CVariantVisitor_Move(*this));
-			return *this;
-		}
-		else
-		{
-			try
-			{
-				Source.f_Visit(CVariantVisitor_Move(*this));
-				return *this;
-			}
-			catch (...)
-			{
-				fp_SetNoRet<mcp_FirstNothrowDefaultConstructible>();
-				throw;
-			}
-		}
+		return *this;
 	}
 
 	template <typename t_CIndex, typename ...tp_CTypes, t_CIndex ...tp_Member>
@@ -1501,18 +1499,9 @@ namespace NMib::NStorage
 
 		// The value this variant lets go of can own the source
 		TCVariantCommon Source(_Other);
+		fp_TakeOver(Source);
 
-		fp_DestroyCurrent(); // Cannot throw
-		try
-		{
-			Source.f_Visit(CVariantVisitor_Move(*this));
-			return *this;
-		}
-		catch (...)
-		{
-			fp_SetNoRet<mcp_FirstNothrowDefaultConstructible>();
-			throw;
-		}
+		return *this;
 	}
 
 	template <typename t_CIndex, typename ...tp_CTypes, t_CIndex ...tp_Member>
@@ -1521,27 +1510,9 @@ namespace NMib::NStorage
 	{
 		// The value this variant lets go of can own the source
 		TCVariantCommon Source(_Other);
+		fp_TakeOver(Source);
 
-		fp_DestroyCurrent(); // Cannot throw
-
-		if constexpr (mcp_bAllHasNothrowCopyConstructor)
-		{
-			Source.f_Visit(CVariantVisitor_Move(*this));
-			return *this;
-		}
-		else
-		{
-			try
-			{
-				Source.f_Visit(CVariantVisitor_Move(*this));
-				return *this;
-			}
-			catch (...)
-			{
-				fp_SetNoRet<mcp_FirstNothrowDefaultConstructible>();
-				throw;
-			}
-		}
+		return *this;
 	}
 
 	template <typename t_CIndex, typename ...tp_CTypes, t_CIndex ...tp_Member>
@@ -1550,27 +1521,9 @@ namespace NMib::NStorage
 	{
 		// The value this variant lets go of can own the source
 		TCVariantCommon Source(_Other);
+		fp_TakeOver(Source);
 
-		fp_DestroyCurrent(); // Cannot throw
-
-		if constexpr (mcp_bAllHasNothrowCopyConstructor)
-		{
-			Source.f_Visit(CVariantVisitor_Move(*this));
-			return *this;
-		}
-		else
-		{
-			try
-			{
-				Source.f_Visit(CVariantVisitor_Move(*this));
-				return *this;
-			}
-			catch (...)
-			{
-				fp_SetNoRet<mcp_FirstNothrowDefaultConstructible>();
-				throw;
-			}
-		}
+		return *this;
 	}
 
 	template <typename t_CIndex, typename ...tp_CTypes, t_CIndex ...tp_Member>
@@ -1582,18 +1535,9 @@ namespace NMib::NStorage
 
 		// The value this variant lets go of can own the source
 		TCVariantCommon Source(_Other);
+		fp_TakeOver(Source);
 
-		fp_DestroyCurrent(); // Cannot throw
-		try
-		{
-			Source.f_Visit(CVariantVisitor_Move(*this));
-			return *this;
-		}
-		catch (...)
-		{
-			fp_SetNoRet<mcp_FirstNothrowDefaultConstructible>();
-			throw;
-		}
+		return *this;
 	}
 
 	template <typename t_CIndex, typename ...tp_CTypes, t_CIndex ...tp_Member>
@@ -1611,13 +1555,11 @@ namespace NMib::NStorage
 			}
 		)
 	{
-		if constexpr (mcp_bAllHasNothrowMoveConstructor && NTraits::cIsMoveConstructible<TCVariantCommon>)
+		if constexpr (mcp_bCanTakeOver)
 		{
 			// The value this variant lets go of can own the parameter
 			TCVariantCommon Source(fg_Forward<tf_CParam0>(_Param));
-
-			fp_DestroyCurrent(); // Cannot throw
-			Source.f_Visit(CVariantVisitor_Move(*this)); // Cannot throw
+			fp_TakeOver(Source);
 		}
 		else if constexpr (TCIsNothrowConstructibleWith<tf_CParam0 &&>::mc_Value)
 		{

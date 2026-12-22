@@ -495,6 +495,11 @@ namespace NMib::NStorage
 
 		static constexpr bool mcp_bAllHasNothrowCopyConstructor = ((NTraits::cIsNothrowCopyConstructible<tp_CTypes> || NTraits::cIsVoid<tp_CTypes>) && ...);
 		static constexpr bool mcp_bAllHasNothrowMoveConstructor = ((NTraits::cIsNothrowMoveConstructible<tp_CTypes> || NTraits::cIsVoid<tp_CTypes>) && ...);
+		static constexpr bool mcp_bAllHasMoveConstructor = ((NTraits::cIsMoveConstructible<tp_CTypes> || NTraits::cIsVoid<tp_CTypes>) && ...);
+		static constexpr bool mcp_bHasReference = (NTraits::cIsReference<tp_CTypes> || ...);
+		static constexpr bool mcp_bCanTakeOver
+			= mcp_bAllHasNothrowMoveConstructor || mcp_bAllHasNothrowCopyConstructor || (mcp_FirstNothrowDefaultConstructible != -1 && mcp_bAllHasMoveConstructor)
+		;
 
 		static_assert((NPrivate::TCCheckVariantContracts<tp_CTypes>::mc_Value && ...));
 
@@ -547,6 +552,8 @@ namespace NMib::NStorage
 		// A reference that is made from the value inside another variant refers to what ends with that variant
 		template <typename tf_CMember>
 		static consteval bool fsp_IsReferenceMadeFromValue();
+
+		void fp_TakeOver(TCVariantCommon &_Source);
 
 	private:
 		template <CIndexInteger t_iMember>

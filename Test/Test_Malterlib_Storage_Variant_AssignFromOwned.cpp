@@ -9,10 +9,12 @@ namespace
 {
 	struct CVariantNode;
 	struct COptionalNode;
+	struct CSingleNode;
 }
 
 DMibDefineSharedPointerType(CVariantNode, false, false);
 DMibDefineSharedPointerType(COptionalNode, false, false);
+DMibDefineSharedPointerType(CSingleNode, false, false);
 
 namespace
 {
@@ -21,8 +23,9 @@ namespace
 	{
 		CMarkedValue(int _Value);
 		CMarkedValue(CMarkedValue const &_Other) = default;
-		CMarkedValue &operator = (CMarkedValue const &_Other) = default;
 		~CMarkedValue();
+
+		CMarkedValue &operator = (CMarkedValue const &_Other) = default;
 
 		int m_Value;
 	};
@@ -51,6 +54,55 @@ namespace
 		CStr m_Value;
 		TCOptional<TCSharedPointer<COptionalNode>> m_Next;
 	};
+
+	// A node reached through a pointer whose moves don't promise not to throw
+	struct CSingleNode
+	{
+		int m_Value = 0;
+		TCSharedPointer<CSingleNode> m_pNext;
+	};
+
+	struct CThrowingMove
+	{
+		CThrowingMove(int _Value);
+		CThrowingMove(CThrowingMove const &_Other) noexcept;
+		CThrowingMove(CThrowingMove &&_Other);
+		~CThrowingMove();
+
+		int m_Value;
+
+		static constinit aint ms_nAlive;
+		static constinit bool ms_bThrow;
+	};
+
+	constinit aint CThrowingMove::ms_nAlive = 0;
+	constinit bool CThrowingMove::ms_bThrow = false;
+
+	CThrowingMove::CThrowingMove(int _Value)
+		: m_Value(_Value)
+	{
+		++ms_nAlive;
+	}
+
+	CThrowingMove::CThrowingMove(CThrowingMove const &_Other) noexcept
+		: m_Value(_Other.m_Value)
+	{
+		++ms_nAlive;
+	}
+
+	CThrowingMove::CThrowingMove(CThrowingMove &&_Other)
+		: m_Value(_Other.m_Value)
+	{
+		if (ms_bThrow)
+			DMibError("The move throws");
+
+		++ms_nAlive;
+	}
+
+	CThrowingMove::~CThrowingMove()
+	{
+		--ms_nAlive;
+	}
 
 	struct CVariantAssignFromOwned_Tests : public NTest::CTest
 	{
@@ -123,6 +175,51 @@ namespace
 			auto Moved = fMake();
 			Moved = fg_Move((*Moved)->m_Next);
 			DMibExpect((*Moved)->m_Value, ==, Expected);
+		};
+
+		DMibTestSuite("OptionalValue")
+		{
+			TCSharedPointer<CSingleNode> pLast = fg_Construct();
+			pLast->m_Value = 5;
+
+			TCSharedPointer<CSingleNode> pFirst = fg_Construct();
+			pFirst->m_pNext = fg_Move(pLast);
+
+			TCOptional<TCSharedPointer<CSingleNode>> Node = fg_Move(pFirst);
+
+			{
+				DMibTestPath("Copy");
+				TCOptional<TCSharedPointer<CSingleNode>> Copied = Node;
+				Node.f_Clear();
+				Copied = (*Copied)->m_pNext;
+				DMibAssertTrue(!!*Copied);
+				DMibExpect((*Copied)->m_Value, ==, 5);
+				Node = fg_Move(Copied);
+			}
+
+			{
+				DMibTestPath("Move");
+				TCSharedPointer<CSingleNode> pOuter = fg_Construct();
+				pOuter->m_pNext = fg_Move(*Node);
+				Node = fg_Move(pOuter);
+				Node = fg_Move((*Node)->m_pNext);
+				DMibAssertTrue(!!*Node);
+				DMibExpect((*Node)->m_Value, ==, 5);
+			}
+		};
+
+		DMibTestSuite("ThrowingMove")
+		{
+			CThrowingMove::ms_nAlive = 0;
+			{
+				TCVariant<CThrowingMove, int> Destination = CThrowingMove(1);
+				TCVariant<CThrowingMove, int> const Source = CThrowingMove(5);
+				CThrowingMove::ms_bThrow = true;
+				Destination = Source;
+				CThrowingMove::ms_bThrow = false;
+				DMibExpect(Destination.f_Get<0>().m_Value, ==, 5);
+			}
+			DMibExpect(CThrowingMove::ms_nAlive, ==, 0);
 		};
 
 		DMibTestSuite("ToItself")

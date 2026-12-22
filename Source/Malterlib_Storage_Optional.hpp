@@ -131,8 +131,11 @@ namespace NMib::NStorage
 			return *this;
 
 		// The value this optional lets go of can own the source
-		TCOptional Source(fg_Move(_Other));
-		static_cast<CVariant &>(*this) = fg_Move(static_cast<CVariant &>(Source));
+		CVariant Source(fg_Move(static_cast<CVariant &>(_Other)));
+		if constexpr (t_MoveSemantics == EOptionalMoveSemantics::mc_Clear)
+			_Other.f_Clear();
+
+		this->fp_TakeOver(Source);
 
 		return *this;
 	}
