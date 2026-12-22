@@ -1412,11 +1412,14 @@ namespace NMib::NStorage
 	auto TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::operator = (TCVariantCommon<tf_CIndex, tfp_CMembers...> &&_Other) -> TCVariantCommon &
 		requires (mcp_FirstNothrowDefaultConstructible != -1)
 	{
+		// The value this variant lets go of can own the source
+		TCVariantCommon Source(fg_Move(_Other));
+
 		fp_DestroyCurrent(); // Cannot throw
 
 		try
 		{
-			_Other.f_Visit(CVariantVisitor_Move(*this));
+			Source.f_Visit(CVariantVisitor_Move(*this));
 			return *this;
 		}
 		catch (...)
@@ -1430,18 +1433,21 @@ namespace NMib::NStorage
 	auto TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::operator = (TCVariantCommon &&_Other) -> TCVariantCommon &
 		requires (mcp_FirstNothrowDefaultConstructible != -1 || mcp_bAllHasNothrowMoveConstructor)
 	{
+		// The value this variant lets go of can own the source
+		TCVariantCommon Source(fg_Move(_Other));
+
 		fp_DestroyCurrent(); // Cannot throw
 
 		if constexpr (mcp_bAllHasNothrowMoveConstructor)
 		{
-			_Other.f_Visit(CVariantVisitor_Move(*this));
+			Source.f_Visit(CVariantVisitor_Move(*this));
 			return *this;
 		}
 		else
 		{
 			try
 			{
-				_Other.f_Visit(CVariantVisitor_Move(*this));
+				Source.f_Visit(CVariantVisitor_Move(*this));
 				return *this;
 			}
 			catch (...)
@@ -1457,10 +1463,13 @@ namespace NMib::NStorage
 	auto TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::operator = (TCVariantCommon<tf_CIndex, tfp_CMembers...> const &_Other) -> TCVariantCommon &
 		requires (mcp_FirstNothrowDefaultConstructible != -1)
 	{
+		// The value this variant lets go of can own the source
+		TCVariantCommon Source(_Other);
+
 		fp_DestroyCurrent(); // Cannot throw
 		try
 		{
-			_Other.f_Visit(CVariantVisitor_Copy(*this));
+			Source.f_Visit(CVariantVisitor_Move(*this));
 			return *this;
 		}
 		catch (...)
@@ -1474,18 +1483,21 @@ namespace NMib::NStorage
 	auto TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::operator = (TCVariantCommon const &_Other) -> TCVariantCommon &
 		requires (mcp_FirstNothrowDefaultConstructible != -1 || mcp_bAllHasNothrowCopyConstructor)
 	{
+		// The value this variant lets go of can own the source
+		TCVariantCommon Source(_Other);
+
 		fp_DestroyCurrent(); // Cannot throw
 
 		if constexpr (mcp_bAllHasNothrowCopyConstructor)
 		{
-			_Other.f_Visit(CVariantVisitor_Copy(*this));
+			Source.f_Visit(CVariantVisitor_Move(*this));
 			return *this;
 		}
 		else
 		{
 			try
 			{
-				_Other.f_Visit(CVariantVisitor_Copy(*this));
+				Source.f_Visit(CVariantVisitor_Move(*this));
 				return *this;
 			}
 			catch (...)
@@ -1500,18 +1512,21 @@ namespace NMib::NStorage
 	auto TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::operator = (TCVariantCommon &_Other) -> TCVariantCommon &
 		requires (mcp_FirstNothrowDefaultConstructible != -1 || mcp_bAllHasNothrowCopyConstructor)
 	{
+		// The value this variant lets go of can own the source
+		TCVariantCommon Source(_Other);
+
 		fp_DestroyCurrent(); // Cannot throw
 
 		if constexpr (mcp_bAllHasNothrowCopyConstructor)
 		{
-			_Other.f_Visit(CVariantVisitor_Copy(*this));
+			Source.f_Visit(CVariantVisitor_Move(*this));
 			return *this;
 		}
 		else
 		{
 			try
 			{
-				_Other.f_Visit(CVariantVisitor_Copy(*this));
+				Source.f_Visit(CVariantVisitor_Move(*this));
 				return *this;
 			}
 			catch (...)
@@ -1527,10 +1542,13 @@ namespace NMib::NStorage
 	auto TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::operator = (TCVariantCommon<tf_CIndex, tfp_CMembers...> &_Other) -> TCVariantCommon &
 		requires (mcp_FirstNothrowDefaultConstructible != -1)
 	{
+		// The value this variant lets go of can own the source
+		TCVariantCommon Source(_Other);
+
 		fp_DestroyCurrent(); // Cannot throw
 		try
 		{
-			_Other.f_Visit(CVariantVisitor_Copy(*this));
+			Source.f_Visit(CVariantVisitor_Move(*this));
 			return *this;
 		}
 		catch (...)
@@ -1555,7 +1573,15 @@ namespace NMib::NStorage
 			}
 		)
 	{
-		if constexpr (TCIsNothrowConstructibleWith<tf_CParam0 &&>::mc_Value)
+		if constexpr (mcp_bAllHasNothrowMoveConstructor && NTraits::cIsMoveConstructible<TCVariantCommon>)
+		{
+			// The value this variant lets go of can own the parameter
+			TCVariantCommon Source(fg_Forward<tf_CParam0>(_Param));
+
+			fp_DestroyCurrent(); // Cannot throw
+			Source.f_Visit(CVariantVisitor_Move(*this)); // Cannot throw
+		}
+		else if constexpr (TCIsNothrowConstructibleWith<tf_CParam0 &&>::mc_Value)
 		{
 			fp_DestroyCurrent(); // Cannot throw
 			fp_SetNoRet<TCEvalOneParamConstruction<tf_CParam0 &&>::mc_Value>(fg_Forward<tf_CParam0>(_Param)); // Cannot throw

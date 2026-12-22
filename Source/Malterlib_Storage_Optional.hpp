@@ -106,9 +106,9 @@ namespace NMib::NStorage
 	{
 		if (_Value)
 		{
-			static_cast<CVariant &>(*this) = fg_Move(*_Value);
-			if constexpr (tf_MoveSemantics == EOptionalMoveSemantics::mc_Clear)
-				_Value.f_Clear();
+			// The value this optional lets go of can own the source
+			TCOptional Source(fg_Move(_Value));
+			static_cast<CVariant &>(*this) = fg_Move(static_cast<CVariant &>(Source));
 		}
 		else
 			static_cast<CVariant &>(*this) = CVariant();
@@ -130,9 +130,9 @@ namespace NMib::NStorage
 		if (this == &_Other)
 			return *this;
 
-		static_cast<CVariant &>(*this) = fg_Move(static_cast<CVariant &>(_Other));
-		if constexpr (t_MoveSemantics == EOptionalMoveSemantics::mc_Clear)
-			_Other.f_Clear();
+		// The value this optional lets go of can own the source
+		TCOptional Source(fg_Move(_Other));
+		static_cast<CVariant &>(*this) = fg_Move(static_cast<CVariant &>(Source));
 
 		return *this;
 	}
