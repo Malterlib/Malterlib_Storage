@@ -1110,7 +1110,7 @@ namespace NMib::NStorage
 		\***************************************************************************************************/
 
 		template <t_CIndex tf_iMember>
-		DMibReplacesHeldValue typename TCEvalReturnType<CIndexInteger(tf_iMember)>::CType f_Set()
+		DMibReplacesHeldValue DMibReturnsPart() typename TCEvalReturnType<CIndexInteger(tf_iMember)>::CType f_Set()
 			requires
 			(
 				(
@@ -1126,7 +1126,7 @@ namespace NMib::NStorage
 		;
 
 		template <t_CIndex tf_iMember, typename ...tfp_CParams>
-		DMibReplacesHeldValue typename TCEvalReturnType<CIndexInteger(tf_iMember)>::CType f_Set(tfp_CParams && ...p_Params)
+		DMibReplacesHeldValue DMibReturnsPart() typename TCEvalReturnType<CIndexInteger(tf_iMember)>::CType f_Set(tfp_CParams && ...p_Params)
 			requires
 			(
 				mcp_FirstNothrowDefaultConstructible != -1 && requires ()
@@ -1137,7 +1137,10 @@ namespace NMib::NStorage
 		;
 
 		template <typename tf_CType, typename ...tfp_CParams>
-		DMibReplacesHeldValue auto f_SetAsType(tfp_CParams && ...p_Params) -> decltype(f_Set<t_CIndex(TCMemberFromTypeInt<tf_CType>::mc_Value)>(fg_Forward<tfp_CParams>(p_Params)...))
+		DMibReplacesHeldValue DMibReturnsPart() auto f_SetAsType(tfp_CParams && ...p_Params)->decltype
+			(
+				f_Set<t_CIndex(TCMemberFromTypeInt<tf_CType>::mc_Value)>(fg_Forward<tfp_CParams>(p_Params)...)
+			)
 			requires (TCMemberFromTypeInt<tf_CType>::mc_Value >= 0)
 		;
 
