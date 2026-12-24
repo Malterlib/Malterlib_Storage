@@ -133,24 +133,10 @@ namespace
 			DMibExpect(Tree.f_Get<1>().m_Value, ==, 5);
 		};
 
-		DMibTestSuite("Move")
-		{
-			CVariantTree Tree = fg_MakeTree();
-			Tree = fg_Move(Tree.f_Get<2>()->m_Child);
-			DMibExpect(Tree.f_Get<1>().m_Value, ==, 5);
-		};
-
 		DMibTestSuite("ValueCopy")
 		{
 			TCVariant<int, CMarkedValue> Value = CMarkedValue(5);
 			Value = Value.f_Get<1>();
-			DMibExpect(Value.f_Get<1>().m_Value, ==, 5);
-		};
-
-		DMibTestSuite("ValueMove")
-		{
-			TCVariant<int, CMarkedValue> Value = CMarkedValue(5);
-			Value = fg_Move(Value.f_Get<1>());
 			DMibExpect(Value.f_Get<1>().m_Value, ==, 5);
 		};
 
@@ -171,10 +157,6 @@ namespace
 			auto Copied = fMake();
 			Copied = (*Copied)->m_Next;
 			DMibExpect((*Copied)->m_Value, ==, Expected);
-
-			auto Moved = fMake();
-			Moved = fg_Move((*Moved)->m_Next);
-			DMibExpect((*Moved)->m_Value, ==, Expected);
 		};
 
 		DMibTestSuite("OptionalValue")
@@ -194,17 +176,6 @@ namespace
 				Copied = (*Copied)->m_pNext;
 				DMibAssertTrue(!!*Copied);
 				DMibExpect((*Copied)->m_Value, ==, 5);
-				Node = fg_Move(Copied);
-			}
-
-			{
-				DMibTestPath("Move");
-				TCSharedPointer<CSingleNode> pOuter = fg_Construct();
-				pOuter->m_pNext = fg_Move(*Node);
-				Node = fg_Move(pOuter);
-				Node = fg_Move((*Node)->m_pNext);
-				DMibAssertTrue(!!*Node);
-				DMibExpect((*Node)->m_Value, ==, 5);
 			}
 		};
 
@@ -230,12 +201,6 @@ namespace
 			{
 				DMibTestPath("Copy");
 				Tree = Alias;
-				DMibExpect(Tree.f_Get<1>().m_Value, ==, 5);
-			}
-
-			{
-				DMibTestPath("Move");
-				Tree = fg_Move(Alias);
 				DMibExpect(Tree.f_Get<1>().m_Value, ==, 5);
 			}
 		};

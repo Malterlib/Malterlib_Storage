@@ -106,9 +106,9 @@ namespace NMib::NStorage
 	{
 		if (_Value)
 		{
-			// The value this optional lets go of can own the source
-			TCOptional Source(fg_Move(_Value));
-			static_cast<CVariant &>(*this) = fg_Move(static_cast<CVariant &>(Source));
+			static_cast<CVariant &>(*this) = fg_Move(*_Value);
+			if constexpr (tf_MoveSemantics == EOptionalMoveSemantics::mc_Clear)
+				_Value.f_Clear();
 		}
 		else
 			static_cast<CVariant &>(*this) = CVariant();
@@ -127,15 +127,11 @@ namespace NMib::NStorage
 	template <typename t_CType, EOptionalMoveSemantics t_MoveSemantics>
 	auto TCOptional<t_CType, t_MoveSemantics>::operator = (TCOptional &&_Other) -> TCOptional &
 	{
-		if (this == &_Other)
-			return *this;
+		DMibFastCheck(this != &_Other);
 
-		// The value this optional lets go of can own the source
-		CVariant Source(fg_Move(static_cast<CVariant &>(_Other)));
+		static_cast<CVariant &>(*this) = fg_Move(static_cast<CVariant &>(_Other));
 		if constexpr (t_MoveSemantics == EOptionalMoveSemantics::mc_Clear)
 			_Other.f_Clear();
-
-		this->fp_TakeOver(Source);
 
 		return *this;
 	}

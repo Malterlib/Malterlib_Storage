@@ -213,8 +213,7 @@ namespace NMib::NStorage
 	auto TCUniquePointer<t_CType, tp_COptions...>::operator = (TCExplicit<tf_CType> &&_Other) -> TCUniquePointer &
 	{
 		t_CType *pNew = *_Other;
-		if (pNew == mp_Data.m_pPointTo)
-			return *this;
+		DMibFastCheck(!pNew || pNew != mp_Data.m_pPointTo);
 
 		fp_Delete();
 		mp_Data.m_pPointTo = pNew;
@@ -233,12 +232,12 @@ namespace NMib::NStorage
 	{
 		static_assert(!CAllocator::mc_CanBeStatic, "The object can lie inside the allocator of the source, so it can't be taken over");
 
-		// The object this pointer lets go of can own the source
-		TCUniquePointer pSource(fg_Move(_pOther));
+		DMibFastCheck(this != &_pOther);
 
 		fp_Delete();
-		fp_GetAllocator() = fg_Move(pSource.fp_GetAllocator());
-		mp_Data.m_pPointTo = pSource.f_Detach();
+		fp_GetAllocator() = fg_Move(_pOther.fp_GetAllocator());
+		mp_Data.m_pPointTo = _pOther.mp_Data.m_pPointTo;
+		_pOther.mp_Data.m_pPointTo = nullptr;
 		return *this;
 	}
 
@@ -257,7 +256,10 @@ namespace NMib::NStorage
 	{
 		static_assert(!CAllocator::mc_CanBeStatic, "The object can lie inside the allocator of the source, so it can't be taken over");
 
-		return *this = TCUniquePointer(fg_Move(_pOther));
+		fp_Delete();
+		fp_GetAllocator() = fg_Move(_pOther.fp_GetAllocator());
+		mp_Data.m_pPointTo = _pOther.f_Detach();
+		return *this;
 	}
 
 	template <typename t_CType, typename ...tp_COptions>

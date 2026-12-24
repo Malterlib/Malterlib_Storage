@@ -1472,22 +1472,46 @@ namespace NMib::NStorage
 	{
 		static_assert(!(fsp_IsReferenceMadeFromValue<tfp_CMembers>() || ...), "A reference in the variant would refer to the value inside the source");
 
-		// The value this variant lets go of can own the source
-		TCVariantCommon Source(fg_Move(_Other));
-		fp_TakeOver(Source);
+		fp_DestroyCurrent(); // Cannot throw
 
-		return *this;
+		try
+		{
+			_Other.f_Visit(CVariantVisitor_Move(*this));
+			return *this;
+		}
+		catch (...)
+		{
+			fp_SetNoRet<mcp_FirstNothrowDefaultConstructible>();
+			throw;
+		}
 	}
 
 	template <typename t_CIndex, typename ...tp_CTypes, t_CIndex ...tp_Member>
 	auto TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::operator = (TCVariantCommon &&_Other) -> TCVariantCommon &
 		requires (mcp_FirstNothrowDefaultConstructible != -1 || mcp_bAllHasNothrowMoveConstructor)
 	{
-		// The value this variant lets go of can own the source
-		TCVariantCommon Source(fg_Move(_Other));
-		fp_TakeOver(Source);
+		DMibFastCheck(this != &_Other);
 
-		return *this;
+		fp_DestroyCurrent(); // Cannot throw
+
+		if constexpr (mcp_bAllHasNothrowMoveConstructor)
+		{
+			_Other.f_Visit(CVariantVisitor_Move(*this));
+			return *this;
+		}
+		else
+		{
+			try
+			{
+				_Other.f_Visit(CVariantVisitor_Move(*this));
+				return *this;
+			}
+			catch (...)
+			{
+				fp_SetNoRet<mcp_FirstNothrowDefaultConstructible>();
+				throw;
+			}
+		}
 	}
 
 	template <typename t_CIndex, typename ...tp_CTypes, t_CIndex ...tp_Member>
@@ -1555,9 +1579,9 @@ namespace NMib::NStorage
 			}
 		)
 	{
-		if constexpr (mcp_bCanTakeOver)
+		if constexpr (mcp_bCanTakeOver && NTraits::cIsLValueReference<tf_CParam0>)
 		{
-			// The value this variant lets go of can own the parameter
+			// The value this variant lets go of can own the object that is copied
 			TCVariantCommon Source(fg_Forward<tf_CParam0>(_Param));
 			fp_TakeOver(Source);
 		}

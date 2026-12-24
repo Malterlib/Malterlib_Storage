@@ -67,6 +67,52 @@ namespace
 		TCUniquePointer<CUniqueNode> m_pNext;
 	};
 
+	// An allocator with state: it counts what is deleted through it, and a moved-from one has nothing to count in
+	struct CCountingDeleter
+	{
+		CCountingDeleter() = default;
+		CCountingDeleter(aint *_pDeletes);
+		CCountingDeleter(CCountingDeleter const &_Other) = default;
+		CCountingDeleter(CCountingDeleter &&_Other);
+		~CCountingDeleter();
+
+		CCountingDeleter &operator = (CCountingDeleter const &_Other) = default;
+		CCountingDeleter &operator = (CCountingDeleter &&_Other);
+
+		template <typename tf_CObject>
+		void operator () (tf_CObject *_pObject) const;
+
+		aint *m_pDeletes = nullptr;
+	};
+
+	CCountingDeleter::CCountingDeleter(aint *_pDeletes)
+		: m_pDeletes(_pDeletes)
+	{
+	}
+
+	CCountingDeleter::CCountingDeleter(CCountingDeleter &&_Other)
+		: m_pDeletes(fg_Exchange(_Other.m_pDeletes, nullptr))
+	{
+	}
+
+	CCountingDeleter::~CCountingDeleter() = default;
+
+	CCountingDeleter &CCountingDeleter::operator = (CCountingDeleter &&_Other)
+	{
+		m_pDeletes = fg_Exchange(_Other.m_pDeletes, nullptr);
+		return *this;
+	}
+
+	template <typename tf_CObject>
+	void CCountingDeleter::operator () (tf_CObject *_pObject) const
+	{
+		if (m_pDeletes)
+			++*m_pDeletes;
+
+		NMemory::CDefaultAllocator Allocator;
+		fg_DeleteObject(Allocator, _pObject);
+	}
+
 	struct CPointerAssignFromOwned_Tests : public NTest::CTest
 	{
 		void f_DoTests();
@@ -104,18 +150,6 @@ namespace
 			;
 		};
 
-		DMibTestSuite("SharedMove")
-		{
-			fg_TestAssignNext<CSharedNode>
-				(
-					[](auto &o_pNode)
-					{
-						o_pNode = fg_Move(o_pNode->m_pNext);
-					}
-				)
-			;
-		};
-
 		DMibTestSuite("SharedWithWeakCopy")
 		{
 			fg_TestAssignNext<CSharedWithWeakNode>
@@ -123,18 +157,6 @@ namespace
 					[](auto &o_pNode)
 					{
 						o_pNode = o_pNode->m_pNext;
-					}
-				)
-			;
-		};
-
-		DMibTestSuite("UniqueMove")
-		{
-			fg_TestAssignNext<CUniqueNode>
-				(
-					[](auto &o_pNode)
-					{
-						o_pNode = fg_Move(o_pNode->m_pNext);
 					}
 				)
 			;
@@ -205,12 +227,32 @@ namespace
 			auto &pWeakAlias = pWeak;
 			pWeak = pWeakAlias;
 			DMibExpect(pWeak.f_Lock().f_Get(), ==, pShared.f_Get());
+		};
 
-			TCUniquePointer<int> pUnique = fg_Construct(6);
-			auto &pUniqueAlias = pUnique;
-			pUnique = fg_Move(pUniqueAlias);
-			DMibAssertTrue(!!pUnique);
-			DMibExpect(*pUnique, ==, 6);
+		DMibTestSuite("AllocatorWithState")
+		{
+			using CAllocator = NMemory::TCAllocator_FunctorDeleter<CCountingDeleter, NMemory::CDefaultAllocator>;
+			using CPointer = TCSharedPointer<CSharedNode, CAllocator>;
+
+			aint nDeletes = 0;
+			g_nAlive = 0;
+			{
+				NMemory::CDefaultAllocator Allocator;
+				CPointer pFirst(fg_Attach(fg_ConstructObject<CSharedNode>(Allocator, 1)), CCountingDeleter(&nDeletes));
+				CPointer pSecond(fg_Attach(fg_ConstructObject<CSharedNode>(Allocator, 2)), CCountingDeleter(&nDeletes));
+
+				auto &pFirstAlias = pFirst;
+				pFirst = pFirstAlias;
+				DMibAssertTrue(!!pFirst);
+				DMibExpect(pFirst->m_Value, ==, 1);
+				DMibExpect(nDeletes, ==, 0);
+
+				pFirst = pSecond;
+				DMibExpect(pFirst->m_Value, ==, 2);
+				DMibExpect(nDeletes, ==, 1);
+			}
+			DMibExpect(nDeletes, ==, 2);
+			DMibExpect(g_nAlive, ==, 0);
 		};
 	}
 
