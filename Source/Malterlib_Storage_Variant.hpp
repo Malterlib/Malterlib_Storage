@@ -1103,7 +1103,23 @@ namespace NMib::NStorage
 	template <typename t_CIndex, typename ...tp_CTypes, t_CIndex ...tp_Member>
 	template <NTraits::TCIntFromSizeLarger<sizeof(t_CIndex)> tf_iMember, typename tf_CParam0>
 	auto TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::fp_Set(tf_CParam0 &&_Param0) -> typename TCEvalReturnType<tf_iMember>::CType
-		requires (NTraits::cIsConstructibleWith<TCTypeFromMemberInt<tf_iMember>, tf_CParam0 &&>)
+		requires (NTraits::cIsConstructibleWith<TCTypeFromMemberInt<tf_iMember>, tf_CParam0 &&> && !NTraits::cIsReference<TCTypeFromMemberInt<tf_iMember>>)
+	{
+		using CConstructType = typename TCEvalConstructType<tf_iMember>::CType;
+
+		if constexpr (NTraits::cIsReference<TCTypeFromMemberInt<tf_iMember>>)
+			new(mp_Storage.m_Storage) CConstructType(&_Param0);
+		else
+			new(mp_Storage.m_Storage) CConstructType(fg_Forward<tf_CParam0>(_Param0));
+
+		fp_SetTypeID(tf_iMember);
+		return fp_GetAs<tf_iMember>();
+	}
+
+	template <typename t_CIndex, typename ...tp_CTypes, t_CIndex ...tp_Member>
+	template <NTraits::TCIntFromSizeLarger<sizeof(t_CIndex)> tf_iMember, typename tf_CParam0>
+	auto TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::fp_Set(tf_CParam0 &&_Param0) -> typename TCEvalReturnType<tf_iMember>::CType
+		requires (NTraits::cIsConstructibleWith<TCTypeFromMemberInt<tf_iMember>, tf_CParam0 &&> && NTraits::cIsReference<TCTypeFromMemberInt<tf_iMember>>)
 	{
 		using CConstructType = typename TCEvalConstructType<tf_iMember>::CType;
 
@@ -1645,6 +1661,17 @@ namespace NMib::NStorage
 	template <typename t_CIndex, typename ...tp_CTypes, t_CIndex ...tp_Member>
 	template <t_CIndex tf_iMember>
 	auto TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::f_Get() const -> typename TCEvalReturnTypeConst<CIndexInteger(tf_iMember)>::CType
+		requires (!NTraits::cIsReference<TCTypeFromMemberInt<CIndexInteger(tf_iMember)>>)
+	{
+		DMibFastCheck(f_GetTypeID() == tf_iMember);
+
+		return fp_GetAs<CIndexInteger(tf_iMember)>();
+	}
+
+	template <typename t_CIndex, typename ...tp_CTypes, t_CIndex ...tp_Member>
+	template <t_CIndex tf_iMember>
+	auto TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::f_Get() const -> typename TCEvalReturnTypeConst<CIndexInteger(tf_iMember)>::CType
+		requires (NTraits::cIsReference<TCTypeFromMemberInt<CIndexInteger(tf_iMember)>>)
 	{
 		DMibFastCheck(f_GetTypeID() == tf_iMember);
 
@@ -1761,7 +1788,35 @@ namespace NMib::NStorage
 	auto TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::f_Set(tfp_CParams && ...p_Params) -> typename TCEvalReturnType<CIndexInteger(tf_iMember)>::CType
 		requires
 		(
-			mcp_FirstNothrowDefaultConstructible != -1 && requires ()
+			!NTraits::cIsReference<TCTypeFromMemberInt<CIndexInteger(tf_iMember)>>
+			&& mcp_FirstNothrowDefaultConstructible != -1
+			&& requires ()
+			{
+				this->fp_Set<CIndexInteger(tf_iMember)>(fg_Forward<tfp_CParams>(p_Params)...);
+			}
+		)
+	{
+		fp_DestroyCurrent();
+
+		try
+		{
+			return fp_Set<CIndexInteger(tf_iMember)>(fg_Forward<tfp_CParams>(p_Params)...);
+		}
+		catch (...)
+		{
+			fp_SetNoRet<mcp_FirstNothrowDefaultConstructible>();
+			throw;
+		}
+	}
+
+	template <typename t_CIndex, typename ...tp_CTypes, t_CIndex ...tp_Member>
+	template <t_CIndex tf_iMember, typename ...tfp_CParams>
+	auto TCVariantCommon<t_CIndex, TCVariantMember<t_CIndex, tp_CTypes, tp_Member>...>::f_Set(tfp_CParams && ...p_Params) -> typename TCEvalReturnType<CIndexInteger(tf_iMember)>::CType
+		requires
+		(
+			NTraits::cIsReference<TCTypeFromMemberInt<CIndexInteger(tf_iMember)>>
+			&& mcp_FirstNothrowDefaultConstructible != -1
+			&& requires ()
 			{
 				this->fp_Set<CIndexInteger(tf_iMember)>(fg_Forward<tfp_CParams>(p_Params)...);
 			}
