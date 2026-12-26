@@ -1104,7 +1104,7 @@ namespace NMib::NStorage
 		typename TCEvalTryGetReturnType<CIndexInteger(tf_iMember)>::CType f_TryGet();
 
 		template <t_CIndex tf_iMember>
-		typename TCEvalTryGetReturnTypeConst<CIndexInteger(tf_iMember)>::CType f_TryGet() const;
+		DMibReturnsPart() typename TCEvalTryGetReturnTypeConst<CIndexInteger(tf_iMember)>::CType f_TryGet() const;
 
 		template <typename tf_CType>
 		typename TCEvalTryGetReturnType<TCMemberFromTypeInt<tf_CType>::mc_Value>::CType f_TryGetAsType()
@@ -1112,7 +1112,7 @@ namespace NMib::NStorage
 		;
 
 		template <typename tf_CType>
-		typename TCEvalTryGetReturnTypeConst<TCMemberFromTypeInt<tf_CType>::mc_Value>::CType f_TryGetAsType() const
+		DMibReturnsPart() typename TCEvalTryGetReturnTypeConst<TCMemberFromTypeInt<tf_CType>::mc_Value>::CType f_TryGetAsType() const
 			requires (TCMemberFromTypeInt<tf_CType>::mc_Value >= 0)
 		;
 
@@ -1303,7 +1303,7 @@ namespace NMib::NStorage
 
 		TCVariantCommon &fp_GetStreamable();
 
-		TCVariantCommon const &fp_GetStreamable() const;
+		DMibReturnsPart() TCVariantCommon const &fp_GetStreamable() const;
 
 		CStorageType mp_Storage;
 	};

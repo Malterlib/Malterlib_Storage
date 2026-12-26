@@ -626,7 +626,7 @@ namespace NMib::NStorage
 		TCSharedPointer(CAllocator const &_Allocator);
 
 		CAllocator &fp_GetAllocator();
-		CAllocator const &fp_GetAllocator() const;
+		DMibReturnsPart() CAllocator const &fp_GetAllocator() const;
 
 		void fp_Set(CInternalData *_pPtr);
 
@@ -635,7 +635,7 @@ namespace NMib::NStorage
 		void fp_SetConstruct(CInternalData *_pPtr);
 		void fp_SetCounted(CInternalData *_pPtr);
 
-		CInternalData *fp_Get() const;
+		DMibReturnsPart() CInternalData *fp_Get() const;
 
 		DMibReplacesHeldValue bool fp_Delete();
 
@@ -726,7 +726,7 @@ namespace NMib::NStorage
 
 		TCWeakPointer<t_CType const, tp_COptions...> f_ShareAsConst() const;
 
-		CInternalData *f_UnsafeGetPointerValue() const;
+		DMibReturnsPart() CInternalData *f_UnsafeGetPointerValue() const;
 		t_CType *f_Unsafe_Detach();
 
 		template <typename tf_CStr>
@@ -783,19 +783,19 @@ namespace NMib::NStorage
 		TCWeakPointer(NPrivate::CShareAsConstTag _Tag, CAllocator const &_Allocator, CInternalData *_pPointTo);
 
 		CAllocator &fp_GetAllocator();
-		CAllocator const &fp_GetAllocator() const;
+		DMibReturnsPart() CAllocator const &fp_GetAllocator() const;
 
 		void fp_Set(CInternalData *_pPtr);
 
 		void fp_SetInit(CInternalData *_pPtr);
 
-		CInternalData *fp_Get() const;
+		DMibReturnsPart() CInternalData *fp_Get() const;
 
 		template <typename tf_CDummy>
 		bool fp_Delete();
 		bool fp_Delete();
 
-		t_CType *fp_GetContained() const;
+		DMibReturnsPart() t_CType *fp_GetContained() const;
 
 		CData mp_Data;
 	};

@@ -170,7 +170,7 @@ namespace NMib::NStorage
 		TCUniquePointer(TCUniquePointer const &_pOther) = delete;
 
 		CAllocator &fp_GetAllocator();
-		CAllocator const &fp_GetAllocator() const;
+		DMibReturnsPart() CAllocator const &fp_GetAllocator() const;
 
 		template <typename tf_CDummy>
 		DMibReplacesHeldValue void fp_Delete();

@@ -40,7 +40,7 @@ namespace NMib::NStorage::NIndirection
 		TCIndirection(TCIndirection &_Other);
 		TCIndirection(TCIndirection &&_Other);
 
-		mark_artificial mark_nodebug inline_always t_CType const &f_Get() const &;
+		DMibReturnsPart() mark_artificial mark_nodebug inline_always t_CType const &f_Get() const &;
 		mark_artificial mark_nodebug inline_always t_CType &f_Get() &;
 		mark_artificial mark_nodebug inline_always t_CType &&f_Get() &&;
 
@@ -81,7 +81,7 @@ namespace NMib::NStorage::NIndirection
 		TCIndirection &operator = (TCIndirection const &_Other);
 		TCIndirection &operator = (TCIndirection &_Other);
 		TCIndirection &operator = (TCIndirection &&_Other);
-		mark_artificial mark_nodebug inline_always operator t_CType const & () const;
+		DMibReturnsPart() mark_artificial mark_nodebug inline_always operator t_CType const & () const;
 		mark_artificial mark_nodebug inline_always operator t_CType & ();
 
 		template <typename tf_CStream>
@@ -105,7 +105,7 @@ namespace NMib::NStorage::NIndirection
 	protected:
 		struct CData : public t_CAllocator
 		{
-			t_CType *m_pPointTo;
+			DMibOwnedPart t_CType *m_pPointTo;
 		};
 
 		t_CAllocator &fp_GetAllocator();
