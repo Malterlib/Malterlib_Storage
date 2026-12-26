@@ -1084,7 +1084,14 @@ namespace NMib::NStorage
 		\***************************************************************************************************/
 
 		template <t_CIndex tf_iMember>
-		DMibReturnsPart() typename TCEvalReturnType<CIndexInteger(tf_iMember)>::CType f_Get();
+		DMibReturnsPart() typename TCEvalReturnType<CIndexInteger(tf_iMember)>::CType f_Get()
+			requires (!NTraits::cIsReference<TCTypeFromMemberInt<CIndexInteger(tf_iMember)>>)
+		;
+
+		template <t_CIndex tf_iMember>
+		DMibReturnsReachable() typename TCEvalReturnType<CIndexInteger(tf_iMember)>::CType f_Get()
+			requires (NTraits::cIsReference<TCTypeFromMemberInt<CIndexInteger(tf_iMember)>>)
+		;
 
 		template <t_CIndex tf_iMember>
 		DMibReturnsPart() typename TCEvalReturnTypeConst<CIndexInteger(tf_iMember)>::CType f_Get() const
@@ -1098,12 +1105,22 @@ namespace NMib::NStorage
 
 		template <typename tf_CType>
 		DMibReturnsPart() typename TCEvalReturnType<TCMemberFromTypeInt<tf_CType>::mc_Value>::CType f_GetAsType()
-			requires (TCMemberFromTypeInt<tf_CType>::mc_Value >= 0)
+			requires (TCMemberFromTypeInt<tf_CType>::mc_Value >= 0 && !NTraits::cIsReference<TCTypeFromMemberInt<TCMemberFromTypeInt<tf_CType>::mc_Value>>)
+		;
+
+		template <typename tf_CType>
+		DMibReturnsReachable() typename TCEvalReturnType<TCMemberFromTypeInt<tf_CType>::mc_Value>::CType f_GetAsType()
+			requires (TCMemberFromTypeInt<tf_CType>::mc_Value >= 0 && NTraits::cIsReference<TCTypeFromMemberInt<TCMemberFromTypeInt<tf_CType>::mc_Value>>)
 		;
 
 		template <typename tf_CType>
 		DMibReturnsPart() typename TCEvalReturnTypeConst<TCMemberFromTypeInt<tf_CType>::mc_Value>::CType f_GetAsType() const
-			requires (TCMemberFromTypeInt<tf_CType>::mc_Value >= 0)
+			requires (TCMemberFromTypeInt<tf_CType>::mc_Value >= 0 && !NTraits::cIsReference<TCTypeFromMemberInt<TCMemberFromTypeInt<tf_CType>::mc_Value>>)
+		;
+
+		template <typename tf_CType>
+		DMibReturnsReachable() typename TCEvalReturnTypeConst<TCMemberFromTypeInt<tf_CType>::mc_Value>::CType f_GetAsType() const
+			requires (TCMemberFromTypeInt<tf_CType>::mc_Value >= 0 && NTraits::cIsReference<TCTypeFromMemberInt<TCMemberFromTypeInt<tf_CType>::mc_Value>>)
 		;
 
 		/***************************************************************************************************\
@@ -1179,7 +1196,13 @@ namespace NMib::NStorage
 		template <typename tf_CType, typename ...tfp_CParams>
 		DMibReplacesHeldValue DMibReturnsPart() auto f_SetAsType(tfp_CParams && ...p_Params)
 			-> decltype(f_Set<t_CIndex(TCMemberFromTypeInt<tf_CType>::mc_Value)>(fg_Forward<tfp_CParams>(p_Params)...))
-			requires (TCMemberFromTypeInt<tf_CType>::mc_Value >= 0)
+			requires (TCMemberFromTypeInt<tf_CType>::mc_Value >= 0 && !NTraits::cIsReference<TCTypeFromMemberInt<TCMemberFromTypeInt<tf_CType>::mc_Value>>)
+		;
+
+		template <typename tf_CType, typename ...tfp_CParams>
+		DMibReplacesHeldValue DMibReturnsReachable() auto f_SetAsType(tfp_CParams && ...p_Params)
+			-> decltype(f_Set<t_CIndex(TCMemberFromTypeInt<tf_CType>::mc_Value)>(fg_Forward<tfp_CParams>(p_Params)...))
+			requires (TCMemberFromTypeInt<tf_CType>::mc_Value >= 0 && NTraits::cIsReference<TCTypeFromMemberInt<TCMemberFromTypeInt<tf_CType>::mc_Value>>)
 		;
 
 		template <typename tf_CVisitor>
