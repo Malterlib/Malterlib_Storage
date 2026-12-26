@@ -542,7 +542,7 @@ namespace NMib::NStorage
 	{
 		using CType = TCTypeFromMemberInt<tf_iMember>; // NOLINT(malterlib-type-naming): the type of a member, which can be an enum
 		using CConstructType = typename TCEvalConstructType<tf_iMember>::CType; // NOLINT(malterlib-type-naming): the type of a member, which can be an enum
-		CConstructType *pRet = (CConstructType *)mp_Storage.m_Storage;
+		CConstructType * const pRet = (CConstructType *)mp_Storage.m_Storage;
 		using CReturnType = typename TCEvalReturnType<tf_iMember>::CType;
 		return TCEvalReturn<CType>::template fs_Value<CReturnType>(pRet);
 	}
@@ -558,7 +558,7 @@ namespace NMib::NStorage
 	{
 		using CType = TCTypeFromMemberInt<tf_iMember>; // NOLINT(malterlib-type-naming): the type of a member, which can be an enum
 		using CConstructType = typename TCEvalConstructType<tf_iMember>::CType; // NOLINT(malterlib-type-naming): the type of a member, which can be an enum
-		CConstructType *pRet = (CConstructType *)mp_Storage.m_Storage;
+		CConstructType * const pRet = (CConstructType *)mp_Storage.m_Storage;
 		using CReturnType = typename TCEvalReturnType<tf_iMember>::CType;
 		return TCEvalReturn<CType>::template fs_Value<CReturnType>(pRet);
 	}
@@ -582,7 +582,7 @@ namespace NMib::NStorage
 		using CType = TCTypeFromMemberInt<tf_iMember>; // NOLINT(malterlib-type-naming): the type of a member, which can be an enum
 		using CConstructType = typename TCEvalConstructType<tf_iMember>::CType; // NOLINT(malterlib-type-naming): the type of a member, which can be an enum
 
-		CConstructType const *pRet = (CConstructType const *)mp_Storage.m_Storage;
+		CConstructType const * const pRet = (CConstructType const *)mp_Storage.m_Storage;
 
 		using CReturnType = typename TCEvalReturnTypeConst<tf_iMember>::CType;
 		return TCEvalReturn<CType>::template fs_Value<CReturnType>(pRet);
@@ -600,7 +600,7 @@ namespace NMib::NStorage
 		using CType = TCTypeFromMemberInt<tf_iMember>; // NOLINT(malterlib-type-naming): the type of a member, which can be an enum
 		using CConstructType = typename TCEvalConstructType<tf_iMember>::CType; // NOLINT(malterlib-type-naming): the type of a member, which can be an enum
 
-		CConstructType const *pRet = (CConstructType const *)mp_Storage.m_Storage;
+		CConstructType const * const pRet = (CConstructType const *)mp_Storage.m_Storage;
 
 		using CReturnType = typename TCEvalReturnTypeConst<tf_iMember>::CType;
 		return TCEvalReturn<CType>::template fs_Value<CReturnType>(pRet);
@@ -613,7 +613,7 @@ namespace NMib::NStorage
 	{
 		using CConstructType = typename TCEvalConstructType<tf_iMember>::CType; // NOLINT(malterlib-type-naming): the type of a member, which can be an enum
 
-		CConstructType *pRet = (CConstructType *)mp_Storage.m_Storage;
+		CConstructType * const pRet = (CConstructType *)mp_Storage.m_Storage;
 		return *pRet;
 	}
 
@@ -635,7 +635,7 @@ namespace NMib::NStorage
 	{
 		using CConstructType = typename TCEvalConstructType<tf_iMember>::CType;
 
-		CConstructType const *pRet = (CConstructType const *)mp_Storage.m_Storage;
+		CConstructType const * const pRet = (CConstructType const *)mp_Storage.m_Storage;
 		return *pRet;
 	}
 
